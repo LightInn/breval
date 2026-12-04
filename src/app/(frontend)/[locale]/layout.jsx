@@ -19,6 +19,7 @@ import '@/styles/globals.css'
 import '@/styles/atelier.css'
 import '@/styles/blog.css'
 import '@/styles/gallery.css'
+import '@/styles/living.css'
 import '@/styles/projects.css'
 
 const varelaRound = Varela_Round({
