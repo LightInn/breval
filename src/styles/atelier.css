@@ -1,5 +1,5 @@
 /*
- * Atelier — the 2026 design layer.
+ * Atelier: the 2026 design layer.
  * Same palette as before (sakura pink on near-black, sky-blue second ink); the new
  * language is ordered dither, pixel type accents, floating pills and inverted surfaces.
  */
@@ -1010,6 +1010,53 @@
 	font-weight: 500;
 	letter-spacing: 0.1em;
 }
+/* Phones: no drawer. The mark sits in its own capsule and the four links share a second one,
+   both floating over the page, so every destination is one tap away. */
+@media (max-width: 767px) {
+	.site-header {
+		inset: 10px 10px auto;
+	}
+	.site-header__surface,
+	.site-header[data-scrolled="true"] .site-header__surface {
+		padding: 0;
+		border: 0;
+		background: none;
+	}
+	.site-header__bar {
+		gap: 8px;
+		min-height: 0;
+	}
+	.site-header__brand {
+		display: grid;
+		place-items: center;
+		height: 48px;
+		padding-inline: 10px;
+		border: 1px solid hsl(var(--primary) / 0.22);
+		border-radius: 9999px;
+		background: hsl(var(--card) / 0.92);
+		backdrop-filter: blur(16px);
+	}
+	.site-header__links {
+		position: static;
+		display: flex;
+		flex: 1;
+		align-items: stretch;
+		justify-content: space-between;
+		gap: 0;
+		min-width: 0;
+		height: 48px;
+		padding: 5px;
+		transform: none;
+		font-size: 10.5px;
+		letter-spacing: 0.08em;
+	}
+	.site-header__links a {
+		display: grid;
+		flex: 1 1 auto;
+		place-items: center;
+		padding: 0 clamp(6px, 2.4vw, 14px);
+	}
+}
 .site-footer {
 	position: relative;
 	z-index: 2;
@@ -1069,6 +1116,8 @@
 	transform: translateY(-2px);
 }
 .site-footer__word {
+	/* Decorative and oversized: it must never sit between the pointer and the links around it. */
+	pointer-events: none;
 	margin: 0 0 -0.12em;
 	font-size: clamp(88px, 24vw, 400px);
 	line-height: 0.8;

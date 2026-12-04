@@ -5,6 +5,8 @@ import { useEffect, useRef } from 'react'
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 const RED = '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'
 const GREEN = '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0'
+// Furthest the red and blue channels drift apart, in pixels, at full scroll speed.
+const SPLIT = 5
 const BLUE = '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0'
 
 /**
@@ -36,9 +38,9 @@ export default function ScrollFx() {
 			// Scroll events arrive in bursts: keep listening for a moment after the last one.
 			const moving = Math.abs(velocity) > 0.004 || now - lastEvent < 160
 			root.style.setProperty('--scroll-v', moving ? velocity.toFixed(3) : '0')
-			root.dataset.scrolling = String(Math.abs(velocity) > 0.07)
-			red.current?.setAttribute('dy', (velocity * 14).toFixed(2))
-			blue.current?.setAttribute('dy', (velocity * -14).toFixed(2))
+			root.dataset.scrolling = String(Math.abs(velocity) > 0.12)
+			red.current?.setAttribute('dy', (velocity * SPLIT).toFixed(2))
+			blue.current?.setAttribute('dy', (velocity * -SPLIT).toFixed(2))
 			frame = moving ? requestAnimationFrame(tick) : 0
 		}
 		const onScroll = () => {
@@ -59,7 +61,6 @@ export default function ScrollFx() {
 	}, [])
 	return (
 		<svg aria-hidden="true" className="scroll-fx" focusable="false">
-			<title>scroll filter</title>
 			<filter colorInterpolationFilters="sRGB" height="140%" id="fx-chroma" width="100%" x="0" y="-20%">
 				<feColorMatrix in="SourceGraphic" result="r" values={RED} />
 				<feOffset dy="0" in="r" ref={red} result="r-shift" />

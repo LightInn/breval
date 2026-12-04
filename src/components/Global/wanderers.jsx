@@ -14,18 +14,29 @@ function canRenderWebGL() {
 	}
 }
 
-/** One crossing of the viewport: a gentle arc, left to right or back, at a random height. */
+/** One crossing of the viewport: it climbs and dips on the air, nose following the slope, drawing nearer or away. */
 function flightPath(width) {
 	const eastward = Math.random() > 0.5
 	const from = eastward ? -260 : width + 20
 	const to = eastward ? width + 20 : -260
-	const y = between(12, 58)
-	const lift = between(-9, 9)
+	const y = between(14, 56)
+	const lift = between(-12, 12)
+	const swell = between(2, 4.5)
+	const waves = between(1.5, 2.6)
 	const facing = eastward ? 1 : -1
-	return [0, 0.3, 0.65, 1].map((t, index) => ({
-		offset: t,
-		transform: `translate(${from + (to - from) * t}px, ${y + lift * Math.sin(t * Math.PI) + (index % 2 ? 2 : 0)}vh) scaleX(${facing})`,
-	}))
+	const [near, far] = Math.random() > 0.5 ? [1.15, 0.8] : [0.8, 1.15]
+	const height = t => y + lift * Math.sin(t * Math.PI) + swell * Math.sin(t * Math.PI * 2 * waves)
+	const steps = 12
+	return Array.from({ length: steps + 1 }, (_, index) => {
+		const t = index / steps
+		// Screen-space slope between neighbours, as a small pitch (the mirror flips it for flights back).
+		const slope = (height(Math.min(1, t + 0.04)) - height(Math.max(0, t - 0.04))) * 2.2
+		const size = near + (far - near) * t
+		return {
+			offset: t,
+			transform: `translate(${from + (to - from) * t}px, ${height(t)}vh) scale(${facing * size}, ${size}) rotate(${slope.toFixed(1)}deg)`,
+		}
+	})
 }
 
 /**

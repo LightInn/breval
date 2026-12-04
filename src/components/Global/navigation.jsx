@@ -1,11 +1,10 @@
 'use client'
-import { Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import BrandMark from '@/components/Global/brand-mark'
-import { Button } from '@/components/ui/button'
 import { Link, usePathname } from '@/i18n/navigation'
+
+/** One bar at every width: the mark, and the four destinations always in reach (no drawer). */
 export default function Navigation({ dict }) {
-	const [open, setOpen] = useState(false)
 	const [scrolled, setScrolled] = useState(false)
 	const pathname = usePathname()
 	useEffect(() => {
@@ -25,44 +24,17 @@ export default function Navigation({ dict }) {
 		<header className="site-header" data-scrolled={scrolled}>
 			<div className="site-header__surface">
 				<nav aria-label={dict.navigation.primaryNavigation} className="site-header__bar">
-					<Link href="/" aria-label="brev.al" className="site-header__brand" onClick={() => setOpen(false)}>
+					<Link aria-label="brev.al" className="site-header__brand" href="/">
 						<BrandMark className="h-8 w-12" />
 					</Link>
 					<div className="site-header__links">
 						{items.map(item => (
-							<Link key={item.href} href={item.href} aria-current={active(item.href) ? 'page' : undefined}>
+							<Link aria-current={active(item.href) ? 'page' : undefined} href={item.href} key={item.href}>
 								{item.name}
 							</Link>
 						))}
-					</div>
-					<div className="site-header__tools">
-						<Button
-							className="site-header__menu"
-							variant="ghost"
-							size="icon"
-							aria-controls="mobile-navigation"
-							aria-expanded={open}
-							aria-label={open ? dict.navigation.ariaCloseMenu : dict.navigation.ariaOpenMenu}
-							onClick={() => setOpen(!open)}
-						>
-							{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-						</Button>
 					</div>
 				</nav>
-				{open && (
-					<nav id="mobile-navigation" className="site-header__mobile" aria-label={dict.navigation.mobileNavigation}>
-						{items.map(item => (
-							<Link
-								key={item.href}
-								href={item.href}
-								aria-current={active(item.href) ? 'page' : undefined}
-								onClick={() => setOpen(false)}
-							>
-								{item.name}
-							</Link>
-						))}
-					</nav>
-				)}
 			</div>
 		</header>
 	)

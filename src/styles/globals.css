@@ -442,6 +442,15 @@ li {
 	list-style-type: disc;
 }
 
+/* Firefox (153) crashes when a shared element morphs between the project list and its detail page.
+   Until that is fixed upstream, Gecko gets plain navigations: the route curtain still plays. */
+@supports (-moz-appearance: none) {
+	*,
+	::before,
+	::after {
+		view-transition-name: none !important;
+	}
+}
 /* The transition overlay must not swallow clicks while it plays. */
 ::view-transition {
 	pointer-events: none;

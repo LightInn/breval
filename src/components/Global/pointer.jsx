@@ -2,7 +2,18 @@
 
 import { useEffect, useRef } from 'react'
 
-const MAGNETIC = '.a-btn, .site-header__links a, .site-footer__social a, .blog-pill, .pl__pill, [data-magnetic]'
+const MAGNETIC = [
+	'.a-btn',
+	'.site-header__links a',
+	'.site-header__brand',
+	'.site-footer__social a',
+	'.site-footer__brand',
+	'.site-footer__legal a',
+	'.site-footer__bottom fieldset button',
+	'.blog-pill',
+	'.pl__pill',
+	'[data-magnetic]',
+].join(', ')
 const DROPS = [16, 12, 9, 6]
 const lerp = (a, b, t) => a + (b - a) * t
 
@@ -188,7 +199,6 @@ export default function Pointer() {
 	return (
 		<div aria-hidden="true" className="pointer" ref={root}>
 			<svg className="pointer__defs" focusable="false">
-				<title>pointer filter</title>
 				<filter id="pointer-goo">
 					<feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="5" />
 					<feColorMatrix in="blur" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" />
