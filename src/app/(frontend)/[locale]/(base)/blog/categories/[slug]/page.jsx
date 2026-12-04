@@ -16,7 +16,7 @@ import ArticleIndex from '@/components/Blog/ArticleIndex'
 import Categories from '@/components/Blog/Categories'
 import LocalizedText from '@/components/Global/localized-text'
 import { Link } from '@/i18n/navigation'
-import getAllBlogs from '@/services/blog.services'
+import getAllBlogs, { withoutContent } from '@/services/blog.services'
 
 const slugify = text => {
 	return text
@@ -89,7 +89,9 @@ const CategoryPage = async props => {
 		}
 	}
 	const sortedCategories = Array.from(allCategories).sort()
-	const blogs = allBlogs.filter(blog => params.slug === 'all' || blog.tags.some(tag => slugify(tag) === params.slug))
+	const blogs = withoutContent(
+		allBlogs.filter(blog => params.slug === 'all' || blog.tags.some(tag => slugify(tag) === params.slug))
+	)
 	const label = params.slug === 'all' ? t('allArticles') : params.slug
 	return (
 		<>

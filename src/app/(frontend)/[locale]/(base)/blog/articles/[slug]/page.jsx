@@ -3,7 +3,7 @@ export const instant = false
 
 import { notFound } from 'next/navigation'
 import { localizedAlternates } from '@/i18n/metadata'
-import getAllBlogs from '@/services/blog.services'
+import getAllBlogs, { withoutContent } from '@/services/blog.services'
 import siteMetadata from '@/utils/siteMetaData'
 import BlogPageClient from './BlogPageClient'
 
@@ -16,8 +16,8 @@ export default async function BlogPage({ params }) {
 	const allBlogs = await getAllBlogs(locale)
 	const blog = allBlogs.find(article => article.url === slug)
 	if (!blog) notFound()
-	const similarArticles = allBlogs.filter(
-		article => article.url !== blog.url && article.tags.some(tag => blog.tags.includes(tag))
+	const similarArticles = withoutContent(
+		allBlogs.filter(article => article.url !== blog.url && article.tags.some(tag => blog.tags.includes(tag)))
 	)
 	const jsonLd = {
 		'@context': 'https://schema.org',

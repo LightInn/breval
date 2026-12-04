@@ -99,7 +99,7 @@ function FeaturedCover({ article, tiltX, tiltY }) {
 	return (
 		<div className="blog-feature__stage" ref={ref}>
 			<motion.div className="blog-feature__media" style={{ scale, rotateX, rotateY: tiltY }}>
-				<ArticleCover animated article={article} priority sizes="(max-width: 960px) 100vw, 760px" veil />
+				<ArticleCover animated article={article} preload sizes="(max-width: 960px) 100vw, 760px" veil />
 			</motion.div>
 		</div>
 	)
@@ -114,7 +114,7 @@ function Featured({ article }) {
 				<p className="eyebrow blog-feature__meta">
 					<span className="blog-badge">{t('featured')}</span>
 					<time dateTime={article.publishedAt}>{stampDate(article.publishedAt)}</time>
-					<span>{t('minRead', { minutes: readMinutes(article.content) })}</span>
+					<span>{t('minRead', { minutes: article.minutes ?? readMinutes(article.content) })}</span>
 				</p>
 				<SharedContent id={article.id} kind="article" part="title">
 					<h2 className="blog-feature__title">

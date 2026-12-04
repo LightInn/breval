@@ -9,10 +9,8 @@ export function generateStaticParams() {
 }
 
 import { GeistMono } from 'geist/font/mono'
-import { GeistPixelSquare } from 'geist/font/pixel'
 import { GeistSans } from 'geist/font/sans'
-import { Exo_2, Open_Sans, Varela_Round } from 'next/font/google'
-import Head from 'next/head'
+import localFont from 'next/font/local'
 import Script from 'next/script'
 import siteMetaData from '@/utils/siteMetaData'
 import '@/styles/globals.css'
@@ -22,25 +20,13 @@ import '@/styles/gallery.css'
 import '@/styles/living.css'
 import '@/styles/projects.css'
 
-const varelaRound = Varela_Round({
-	variable: '--font-varela-round',
-	subsets: ['latin'],
-	display: 'swap',
-	weight: '400',
-})
-const exo2 = Exo_2({
-	variable: '--font-exo-2',
-	subsets: ['latin'],
-	style: ['italic'],
-	display: 'swap',
-	weight: '200',
-})
-const openSans = Open_Sans({
-	variable: '--font-open-sans',
-	subsets: ['latin'],
-	style: ['italic'],
-	display: 'swap',
-	weight: '400',
+/** Only the Square cut is used; `geist/font/pixel` would declare and preload all five. */
+const geistPixelSquare = localFont({
+	src: '../../../fonts/GeistPixel-Square.woff2',
+	variable: '--font-geist-pixel-square',
+	weight: '500',
+	fallback: ['Geist Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+	adjustFontFallback: false,
 })
 export async function generateMetadata({ params }) {
 	const { locale } = await params
@@ -51,31 +37,7 @@ export default async function RootLayout({ children, params }) {
 	if (!hasLocale(routing.locales, locale)) notFound()
 	const messages = await getMessages({ locale })
 	return (
-		<html
-			className={`light ${varelaRound.variable} ${exo2.variable} ${openSans.variable}`}
-			lang={locale}
-			suppressHydrationWarning
-		>
-			<Head>
-				{/* Preconnect to third-party origins for faster loading */}
-				<link href="https://player.vimeo.com" rel="preconnect" />
-				<link href="https://vod-adaptive-ak.vimeocdn.com" rel="preconnect" />
-				<link href="https://f.vimeocdn.com" rel="preconnect" />
-				<link href="https://cdn.brev.al" rel="preconnect" />
-				<link href="https://player.vimeo.com" rel="dns-prefetch" />
-				<link href="https://vod-adaptive-ak.vimeocdn.com" rel="dns-prefetch" />
-				<link href="https://f.vimeocdn.com" rel="dns-prefetch" />
-
-				<link href="https://i.vimeocdn.com" rel="preconnect" />
-				<link href="https://f.vimeocdn.com" rel="preconnect" />
-				<link href="https://player-telemetry.vimeo.com" rel="preconnect" />
-				<link href="https://fresnel.vimeocdn.com" rel="preconnect" />
-				<link href="https://www.gstatic.com" rel="preconnect" />
-				<link href="https://fonts.googleapis.com" rel="preconnect" />
-				<link crossOrigin href="https://fonts.gstatic.com" rel="preconnect" />
-
-				<link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet" />
-			</Head>
+		<html className="light" data-scroll-behavior="smooth" lang={locale} suppressHydrationWarning>
 			<Script
 				async
 				data-domains={'brev.al'}
@@ -99,7 +61,7 @@ export default async function RootLayout({ children, params }) {
 				strategy="afterInteractive"
 			/>
 			<body
-				className={`${GeistSans.variable} ${GeistMono.variable} ${GeistPixelSquare.variable} font-sans antialiased`}
+				className={`${GeistSans.variable} ${GeistMono.variable} ${geistPixelSquare.variable} font-sans antialiased`}
 			>
 				<WebsiteIntl
 					locale={locale}

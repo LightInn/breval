@@ -78,7 +78,7 @@ function PostCover({ blog }) {
 	return (
 		<div className="post-cover" ref={ref}>
 			<motion.div className="post-cover__media" style={{ scale, rotateX }}>
-				<ArticleCover animated article={blog} priority sizes="(max-width: 1320px) 100vw, 1208px" />
+				<ArticleCover animated article={blog} preload sizes="(max-width: 1320px) 100vw, 1208px" />
 			</motion.div>
 		</div>
 	)

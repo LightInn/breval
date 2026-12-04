@@ -50,6 +50,7 @@ test('maps uploaded media and Markdown to the existing article view model', asyn
 			tags: ['web'],
 			describe: 'Summary',
 			content: '# Markdown',
+			minutes: 1,
 			image: '/api/media/file/test.png',
 			isPublished: true,
 		},

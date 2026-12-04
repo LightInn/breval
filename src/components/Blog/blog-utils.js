@@ -1,19 +1,11 @@
 import { slug } from 'github-slugger'
 
-const WORDS = /\s+/
+export { readMinutes } from '@/lib/reading-time'
+
 const FENCE = /^(```|~~~)/
 const HEADING = /^(#{2,3})\s+(.+?)\s*#*$/
 const INLINE_MARKS = /[*_`~]/g
 const INLINE_LINK = /\[([^\]]+)\]\([^)]*\)/g
-
-/** Reading time in whole minutes (200 words per minute, never below one). */
-export function readMinutes(content) {
-	const words = String(content || '')
-		.trim()
-		.split(WORDS)
-		.filter(Boolean).length
-	return Math.max(1, Math.ceil(words / 200))
-}
 
 /** "2026-10-07T02:12:22Z" → "2026.10.07": locale-free, identical on server and client. */
 export function stampDate(value) {

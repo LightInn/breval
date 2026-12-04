@@ -42,7 +42,6 @@ function ProjectMedia({ project }) {
 							alt={project.title}
 							className="object-cover"
 							fill
-							priority={project.featured}
 							sizes="(max-width: 1024px) 100vw, 760px"
 							src={project.image || '/placeholder.svg'}
 						/>

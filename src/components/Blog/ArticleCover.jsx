@@ -130,7 +130,7 @@ const ditherSource = src => `/_next/image?url=${encodeURIComponent(src)}&w=640&q
  * Cover of an article, to drop in a positioned box: the real picture when there is one,
  * the generated composition otherwise. Carries the shared element used between list and article.
  */
-export default function ArticleCover({ article, sizes, priority = false, animated = false, dither = false, veil }) {
+export default function ArticleCover({ article, sizes, preload = false, animated = false, dither = false, veil }) {
 	const hasPicture = Boolean(article.image)
 	return (
 		<>
@@ -140,7 +140,7 @@ export default function ArticleCover({ article, sizes, priority = false, animate
 						alt={article.title || ''}
 						className="object-cover"
 						fill
-						priority={priority}
+						preload={preload}
 						sizes={sizes}
 						src={article.image}
 					/>

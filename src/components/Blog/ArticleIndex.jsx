@@ -45,7 +45,7 @@ function IndexRow({ article, index, heading: Heading }) {
 					{tags.map(tag => (
 						<span key={tag}>#{tag}</span>
 					))}
-					<span>{t('minRead', { minutes: readMinutes(article.content) })}</span>
+					<span>{t('minRead', { minutes: article.minutes ?? readMinutes(article.content) })}</span>
 				</p>
 			</div>
 			<div className="blog-row__thumb">

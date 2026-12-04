@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from 'next/cache'
 import { cache } from 'react'
 import { getCMS } from '@/lib/cms'
 import { getLocale } from '@/lib/get-locale'
+import { readMinutes } from '@/lib/reading-time'
 
 async function findBlogsData(locale) {
 	'use cache: remote'
@@ -29,10 +30,16 @@ async function findBlogsData(locale) {
 		describe: blog.describe || '',
 		image: typeof blog.image === 'object' ? blog.image?.url || '' : '',
 		content: blog.content || '',
+		minutes: readMinutes(blog.content),
 		isPublished: true,
 	}))
 }
 const findBlogs = cache(findBlogsData)
+
+/** List views only need the card fields: the markdown body stays on the server. */
+export function withoutContent(blogs) {
+	return blogs.map(({ content: _content, ...card }) => card)
+}
 
 export default async function getAllBlogs(locale) {
 	return await findBlogs(locale || (await getLocale()))

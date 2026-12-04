@@ -3,14 +3,14 @@ import { Suspense } from 'react'
 import LocalizedText from '@/components/Global/localized-text'
 import RouteArt from '@/components/Global/route-art'
 import { sectionMetadata } from '@/i18n/metadata'
-import getAllBlogs from '@/services/blog.services'
+import getAllBlogs, { withoutContent } from '@/services/blog.services'
 import BlogClient from './BlogClient'
 
 async function BlogsContent({ params }) {
 	try {
 		const { locale } = await params
 		const allBlogs = await getAllBlogs(locale)
-		const blogs = Array.isArray(allBlogs) ? allBlogs : []
+		const blogs = Array.isArray(allBlogs) ? withoutContent(allBlogs) : []
 		if (!Array.isArray(allBlogs)) {
 			console.warn('getAllBlogs did not return an array as expected. Received:', allBlogs)
 		}

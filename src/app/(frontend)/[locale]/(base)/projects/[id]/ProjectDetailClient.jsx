@@ -144,7 +144,7 @@ function DetailHero({ project, position, image }) {
 								className="object-cover"
 								fallbackSrc={FALLBACK_IMAGE}
 								fill
-								priority
+								preload
 								sizes="(max-width: 1320px) 100vw, 1320px"
 								src={image.url}
 							/>

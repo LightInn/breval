@@ -109,7 +109,7 @@ function ProjectFrame({ project, featured = false }) {
 						alt={project.title}
 						className="object-cover"
 						fill
-						priority={featured}
+						preload={featured}
 						sizes={featured ? '(max-width: 1320px) 100vw, 1320px' : '(max-width: 900px) 100vw, 760px'}
 						src={project.image}
 					/>

@@ -442,6 +442,10 @@ li {
 	list-style-type: disc;
 }
 
+/* The transition overlay must not swallow clicks while it plays. */
+::view-transition {
+	pointer-events: none;
+}
 /* Shared elements only: other page content stays still during navigation. */
 ::view-transition-group(.content-image),
 ::view-transition-group(.content-text) {
