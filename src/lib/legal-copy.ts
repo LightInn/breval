@@ -10,7 +10,7 @@ export const legalCopy = {
 				],
 				[
 					'Navigation et préférences',
-					'Le site mémorise votre langue dans un cookie et votre choix d’apparence dans le stockage local du navigateur. Ces préférences servent à adapter l’interface. Vous pouvez les modifier dans le menu ou les supprimer depuis votre navigateur. L’administration utilise également des cookies de session pour authentifier les comptes autorisés.',
+					'Le site mémorise votre langue dans un cookie. Cette préférence sert à adapter l’interface. Vous pouvez la modifier en bas de page ou la supprimer depuis votre navigateur. L’administration utilise également des cookies de session pour authentifier les comptes autorisés.',
 				],
 				[
 					'Mesure d’audience',
@@ -60,7 +60,7 @@ export const legalCopy = {
 				],
 				[
 					'Browsing and preferences',
-					'The website remembers your language in a cookie and your appearance preference in browser local storage. These preferences adapt the interface. You can change them in the menu or remove them in your browser. The administration also uses session cookies to authenticate authorized accounts.',
+					'The website remembers your language in a cookie. This preference adapts the interface. You can change it at the bottom of any page or remove it in your browser. The administration also uses session cookies to authenticate authorized accounts.',
 				],
 				[
 					'Audience measurement',

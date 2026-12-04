@@ -20,6 +20,8 @@ jest.mock('@/components/Home/hero', () => () => <div data-testid="mock-hero" />)
 jest.mock('@/components/Home/about', () => () => <div data-testid="mock-about" />)
 jest.mock('@/components/Home/projects', () => () => <div data-testid="mock-projects" />)
 jest.mock('@/components/Home/journey', () => () => <div data-testid="mock-journey" />)
+jest.mock('@/components/Home/playground', () => () => <div data-testid="mock-playground" />)
+jest.mock('@/components/Home/contact', () => () => <div data-testid="mock-contact" />)
 describe('Home Page (src/app/page.jsx)', () => {
 	beforeEach(() => {
 		// Keep async component mocks independent between renders.
@@ -43,6 +45,8 @@ describe('Home Page (src/app/page.jsx)', () => {
 		expect(screen.getByTestId('mock-about')).toBeInTheDocument()
 		expect(screen.getByTestId('mock-projects')).toBeInTheDocument()
 		expect(screen.getByTestId('mock-journey')).toBeInTheDocument()
+		expect(screen.getByTestId('mock-playground')).toBeInTheDocument()
+		expect(screen.getByTestId('mock-contact')).toBeInTheDocument()
 	})
 	test('main element has correct default classes', async () => {
 		await act(async () => {

@@ -20,29 +20,6 @@ describe('Category Component', () => {
 		link: '/test-category-link',
 		name: 'TestCategory',
 	}
-	const baseClasses = [
-		'm-2',
-		'rounded-full',
-		'border-2',
-		'border-solid',
-		'border-dark',
-		'px-6',
-		// Changed from px-10
-		'py-1.5',
-		// Changed from py-2
-		'ease',
-		// 'font-semibold', // Removed, not in component
-		'no-underline',
-		// Added
-		'transition-all',
-		'duration-200',
-		'hover:scale-105',
-		'md:px-10',
-		// Added from component
-		'md:py-2',
-		// Added from component
-		'inline-block', // Added
-	]
 	test('renders an anchor (<a>) tag', () => {
 		render(<Category {...defaultProps} />)
 		const linkElement = screen.getByRole('link')
@@ -63,36 +40,21 @@ describe('Category Component', () => {
 		const linkElement = screen.getByRole('link')
 		expect(linkElement).toHaveAttribute('href', '#')
 	})
-	test('applies active classes when active prop is true', () => {
+	test('marks the active category as the current page', () => {
 		render(<Category {...defaultProps} active={true} />)
-		const linkElement = screen.getByRole('link')
-		expect(linkElement).toHaveClass('bg-black')
-		expect(linkElement).toHaveClass('text-light')
-		// Ensure inactive classes are not present
-		expect(linkElement).not.toHaveClass('bg-light')
-		expect(linkElement).not.toHaveClass('text-dark')
+		expect(screen.getByRole('link')).toHaveAttribute('aria-current', 'page')
 	})
-	test('applies inactive classes when active prop is false', () => {
+	test('does not mark an inactive category as current', () => {
 		render(<Category {...defaultProps} active={false} />)
-		const linkElement = screen.getByRole('link')
-		expect(linkElement).toHaveClass('bg-light')
-		expect(linkElement).toHaveClass('text-dark')
-		// Ensure active classes are not present
-		expect(linkElement).not.toHaveClass('bg-black')
-		expect(linkElement).not.toHaveClass('text-light')
+		expect(screen.getByRole('link')).not.toHaveAttribute('aria-current')
 	})
-	test('applies inactive classes when active prop is not provided', () => {
+	test('does not mark a category as current when active is not provided', () => {
 		render(<Category {...defaultProps} />)
-		const linkElement = screen.getByRole('link')
-		expect(linkElement).toHaveClass('bg-light')
-		expect(linkElement).toHaveClass('text-dark')
+		expect(screen.getByRole('link')).not.toHaveAttribute('aria-current')
 	})
-	test('has all base classes applied', () => {
-		render(<Category {...defaultProps} />)
-		const linkElement = screen.getByRole('link')
-		for (const className of baseClasses) {
-			expect(linkElement).toHaveClass(className)
-		}
+	test('uses the shared pill style and keeps extra classes', () => {
+		render(<Category {...defaultProps} className="extra" />)
+		expect(screen.getByRole('link')).toHaveClass('blog-pill', 'extra')
 	})
 })
 

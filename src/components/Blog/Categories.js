@@ -18,16 +18,17 @@ const slugify = text => {
 }
 const Categories = ({ currentSlug, categories }) => {
 	return (
-		<div className="text-dark border-dark sxl:px-20 mx-5 mt-10 flex flex-wrap items-start border-b-2 border-t-2 border-solid px-0 py-4 font-medium md:mx-10 md:px-10">
+		<ul className="blog-filters">
 			{categories.map(cat => (
-				<Category
-					active={currentSlug === slugify(cat)}
-					key={slugify(cat)}
-					link={`/blog/categories/${slugify(cat)}`}
-					name={slugify(cat)}
-				/>
+				<li key={slugify(cat)}>
+					<Category
+						active={currentSlug === slugify(cat)}
+						link={`/blog/categories/${slugify(cat)}`}
+						name={slugify(cat)}
+					/>
+				</li>
 			))}
-		</div>
+		</ul>
 	)
 }
 export default Categories

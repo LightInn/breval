@@ -9,12 +9,17 @@ export function generateStaticParams() {
 }
 
 import { GeistMono } from 'geist/font/mono'
+import { GeistPixelSquare } from 'geist/font/pixel'
 import { GeistSans } from 'geist/font/sans'
 import { Exo_2, Open_Sans, Varela_Round } from 'next/font/google'
 import Head from 'next/head'
 import Script from 'next/script'
 import siteMetaData from '@/utils/siteMetaData'
 import '@/styles/globals.css'
+import '@/styles/atelier.css'
+import '@/styles/blog.css'
+import '@/styles/gallery.css'
+import '@/styles/projects.css'
 
 const varelaRound = Varela_Round({
 	variable: '--font-varela-round',
@@ -92,7 +97,9 @@ export default async function RootLayout({ children, params }) {
 				id="google-analytics"
 				strategy="afterInteractive"
 			/>
-			<body className={`${GeistSans.variable} ${GeistMono.variable} font-sans antialiased`}>
+			<body
+				className={`${GeistSans.variable} ${GeistMono.variable} ${GeistPixelSquare.variable} font-sans antialiased`}
+			>
 				<WebsiteIntl
 					locale={locale}
 					messages={{

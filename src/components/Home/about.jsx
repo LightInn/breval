@@ -1,192 +1,135 @@
 'use client'
 
-import { motion, useInView } from 'framer-motion'
-import { Code, Cpu, ExternalLink, Github, Globe, Linkedin } from 'lucide-react'
+import { motion, useScroll } from 'framer-motion'
+import { ArrowUpRight, FileDown, Github, Linkedin } from 'lucide-react'
 import Image from 'next/image'
 import { useRef } from 'react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Link } from '@/i18n/navigation'
-export default function About({ dict }) {
-	const ref = useRef(null)
-	const isInView = useInView(ref, {
-		amount: 0.3,
-		once: true,
-	})
-	const container = {
-		show: {
-			transition: {
-				staggerChildren: 0.1,
-				delayChildren: 0.3,
-			},
-			opacity: 1,
-		},
-		hidden: {
-			opacity: 0,
-		},
-	}
-	const item = {
-		show: {
-			transition: {
-				duration: 0.5,
-			},
-			opacity: 1,
-			y: 0,
-		},
-		hidden: {
-			opacity: 0,
-			y: 20,
-		},
-	}
-	const roles = [
+import { DitherImage } from '@/components/Dither/dither-canvas'
+import { useRange } from '@/lib/motion'
+
+const PORTRAIT = '/home/breval_long_wood.webp'
+
+function useRoles(dict) {
+	const roles = dict?.home?.about?.roles || {}
+	return [
 		{
-			description: dict?.home?.about?.roles?.forvoyezDesc || 'image meta-description generation platform',
-			title: dict?.home?.about?.roles?.ctoForvoyez || 'CTO of the start-up',
-			icon: <Globe className="h-4 w-4" />,
+			name: 'ForVoyez',
 			url: 'https://forvoyez.com',
-			link: 'ForVoyez',
+			title: roles.ctoForvoyez || 'CTO of the startup',
+			description: roles.forvoyezDesc || 'image meta-description generation platform',
 		},
 		{
-			description: dict?.home?.about?.roles?.makeupDesc || 'a platform to reference makeup artists',
-			title: dict?.home?.about?.roles?.coFounderMakeup || 'Co-founder of',
-			icon: <Code className="h-4 w-4" />,
+			name: 'My-Makeup',
 			url: 'https://my-makeup.fr',
-			link: 'My-Makeup',
+			title: roles.coFounderMakeup || 'Co-founder of',
+			description: roles.makeupDesc || 'a platform to list professional makeup artists',
 		},
 		{
-			description: dict?.home?.about?.roles?.formenuDesc || 'an e-commerce website for art',
-			title: dict?.home?.about?.roles?.ctoFormenu || 'CTO of the start-up',
-			icon: <Code className="h-4 w-4" />,
+			name: 'ForMenu',
 			url: 'https://formenu.fr',
-			link: 'ForMenu',
+			title: roles.ctoFormenu || 'CTO of the startup',
+			description: roles.formenuDesc || 'a digital map website for restaurants',
 		},
 		{
-			description: dict?.home?.about?.roles?.coFounderForHives || 'the hub for our bees',
-			title: dict?.home?.about?.roles?.forHivesDesc || 'Co-founder of',
-			icon: <Cpu className="h-4 w-4" />,
+			name: 'ForHives',
 			url: 'https://forhives.fr',
-			link: 'ForHives',
+			title: roles.coFounderForHives || 'Co-founder of',
+			description: roles.forHivesDesc || 'a networking platform for freelancers and businesses',
 		},
 	]
+}
+
+const reveal = {
+	hidden: { opacity: 0, y: 28 },
+	show: index => ({ opacity: 1, y: 0, transition: { duration: 0.7, delay: index * 0.07, ease: [0.2, 0.7, 0.2, 1] } }),
+}
+
+export default function About({ dict }) {
+	const ref = useRef(null)
+	const copy = dict?.home?.about || {}
+	const roles = useRoles(dict)
+	const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+	const portraitY = useRange(scrollYProgress, [0, 1], ['7%', '-7%'])
+	const motionProps = { initial: 'hidden', whileInView: 'show', viewport: { once: true, amount: 0.4 } }
 	return (
-		<section className="relative overflow-hidden py-20" id="about">
-			{renderAboutContainer(isInView, ref, container, item, dict, roles)}
+		<section aria-labelledby="about-title" className="about" id="about" ref={ref}>
+			<div aria-hidden="true" className="dither-edge dither-edge--down" />
+			<div className="about__inner">
+				<div className="about__copy">
+					<motion.p className="eyebrow" custom={0} variants={reveal} {...motionProps}>
+						<span className="text-primary">●</span> {copy.eyebrow || 'About'}
+					</motion.p>
+					<motion.h2 className="display" custom={1} id="about-title" variants={reveal} {...motionProps}>
+						{copy.greeting || 'Hello, my name is'}{' '}
+						<span className="font-pixel text-primary">{copy.name || 'Bréval Le Floch'}</span>
+					</motion.h2>
+					<motion.p className="about__text" custom={2} variants={reveal} {...motionProps}>
+						{copy.description1 ||
+							'I am a work-study student living in Nantes. From a young age, I have been very fascinated by the infinite possibilities of computers and new technologies.'}
+					</motion.p>
+					<motion.p className="about__text about__text--muted" custom={3} variants={reveal} {...motionProps}>
+						{copy.description2 ||
+							'As I continue to learn and explore this ever-evolving universe, I am motivated by my passion for discovering new worlds and their new rules.'}
+					</motion.p>
+
+					<ul className="about__roles">
+						{roles.map((role, index) => (
+							<motion.li custom={index} key={role.name} variants={reveal} {...motionProps}>
+								<a href={role.url} rel="noreferrer noopener" target="_blank">
+									<span className="eyebrow">{String(index + 1).padStart(2, '0')}</span>
+									<span className="about__role-text">
+										<span className="about__role-title">{role.title}</span> <strong>{role.name}</strong>
+										<span className="about__role-desc">{role.description}</span>
+									</span>
+									<ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+								</a>
+							</motion.li>
+						))}
+					</ul>
+
+					<div className="about__actions">
+						<a
+							className="a-btn a-btn--ghost"
+							href="https://github.com/LightInn/"
+							rel="noreferrer noopener"
+							target="_blank"
+						>
+							<Github aria-hidden="true" className="h-4 w-4" />
+							{copy.githubButton || 'GitHub'}
+						</a>
+						<a
+							className="a-btn a-btn--ghost"
+							href="https://www.linkedin.com/in/breval-lefloch/"
+							rel="noreferrer noopener"
+							target="_blank"
+						>
+							<Linkedin aria-hidden="true" className="h-4 w-4" />
+							{copy.linkedinButton || 'LinkedIn'}
+						</a>
+						<a className="a-btn a-btn--solid" download href="/Resume.pdf">
+							<FileDown aria-hidden="true" className="h-4 w-4" />
+							{copy.downloadResume || 'Resume'}
+						</a>
+					</div>
+				</div>
+
+				<div className="about__visual">
+					<motion.figure className="about__portrait" style={{ y: portraitY }}>
+						<Image
+							alt="Bréval Le Floch"
+							className="object-cover"
+							fill
+							sizes="(max-width: 1024px) 80vw, 420px"
+							src={PORTRAIT}
+						/>
+						<DitherImage src={PORTRAIT} />
+						<figcaption>
+							<span className="font-pixel">BRÉVAL LE FLOCH</span>
+							<span className="eyebrow">{copy.creativeDeveloperImage || 'Creative Developer'}</span>
+						</figcaption>
+					</motion.figure>
+				</div>
+			</div>
 		</section>
 	)
-}
-function renderAboutContent(isInView, ref, container, item, dict, roles) {
-	return (
-		<motion.div
-			animate={isInView ? 'show' : 'hidden'}
-			className="grid grid-cols-1 items-start gap-12 lg:grid-cols-2"
-			initial="hidden"
-			ref={ref}
-			variants={container}
-		>
-			{/* Left Column - Introduction */}
-			<div className="order-2 lg:order-1">
-				<motion.h2 className="mb-6 text-3xl font-bold md:text-4xl" variants={item}>
-					{dict?.home?.about?.greeting || 'Hello, my name is'}{' '}
-					<span className="text-primary">{dict?.home?.about?.name || 'Bréval Le Floch'}</span>
-				</motion.h2>
-
-				<motion.div className="mb-8 space-y-4" variants={item}>
-					{roles.map((role, index) => (
-						<Card
-							className="border-primary/20 bg-card/60 backdrop-blur-sm transition-all duration-300 hover:border-primary/40"
-							key={index}
-						>
-							<CardContent className="p-4">
-								<div className="flex items-start">
-									<div className="mr-3 mt-1 text-primary">{role.icon}</div>
-									<p className="text-sm">
-										{role.title}{' '}
-										<a className="magnetic-button font-medium text-primary hover:underline" href={role.url}>
-											{role.link}
-										</a>
-										{role.description && <span>, {role.description}</span>}
-									</p>
-								</div>
-							</CardContent>
-						</Card>
-					))}
-				</motion.div>
-
-				<motion.div className="mb-8 space-y-4" variants={item}>
-					<p className="text-muted-foreground">
-						{dict?.home?.about?.description1 ||
-							"I'm a work-study student living in Nantes. From my youngest age, I am very fascinated by the infinite possibilities of computers and new technologies."}
-					</p>
-					<p className="text-muted-foreground">
-						{dict?.home?.about?.description2 ||
-							"As I continue to learn and explore this ever-evolving universe, I'm driven by my passion to discover new worlds and their new rules. Currently focused on front-end development while maintaining a deep interest in all aspects of computer science."}
-					</p>
-				</motion.div>
-
-				<motion.div className="flex flex-wrap gap-4" variants={item}>
-					<Link
-						className="magnetic-button pixel-corners border-primary/30 hover:bg-primary/10"
-						href="https://github.com/LightInn/"
-						target="_blank"
-					>
-						<Button className="magnetic-button pixel-corners border-primary/30 hover:bg-primary/10" variant="outline">
-							<Github className="mr-2 h-4 w-4" />
-							{dict?.home?.about?.githubButton || 'GitHub'}
-						</Button>
-					</Link>
-
-					<Link
-						className="magnetic-button pixel-corners border-primary/30 hover:bg-primary/10"
-						href="https://www.linkedin.com/in/breval-lefloch/"
-						target="_blank"
-					>
-						<Button className="magnetic-button pixel-corners border-primary/30 hover:bg-primary/10" variant="outline">
-							<Linkedin className="mr-2 h-4 w-4" />
-							{dict?.home?.about?.linkedinButton || 'LinkedIn'}
-						</Button>
-					</Link>
-
-					<Link
-						className="magnetic-button pixel-corners border-primary/30 hover:bg-primary/10"
-						href="/Resume.pdf"
-						target="_blank"
-					>
-						<Button className="magnetic-button pixel-corners border-primary/30 hover:bg-primary/10" variant="outline">
-							<ExternalLink className="mr-2 h-4 w-4" />
-							{dict?.home?.about?.downloadResume || 'Resume'}
-						</Button>
-					</Link>
-				</motion.div>
-			</div>
-
-			{/* Right Column - Photo & Journey */}
-			<div className="order-1 space-y-8 lg:order-2">
-				<motion.div className="flex justify-center" variants={item}>
-					<div className="relative">
-						<div className="absolute -inset-4 rounded-full bg-primary/20 blur-xl" />
-						<div className="pixel-corners dark:dithered-dark dithered-light relative rounded-2xl border border-primary/30 bg-card/80 p-1 backdrop-blur-sm">
-							<div className="overflow-hidden rounded-xl bg-card/90 p-4">
-								<Image
-									alt="Bréval Le Floch"
-									className="rounded-xl"
-									height={400}
-									src="/home/breval_long_wood.webp"
-									width={400}
-								/>
-								<div className="absolute bottom-8 left-8 right-8 rounded-lg border border-primary/30 bg-card/90 p-3 backdrop-blur-sm">
-									<p className="text-center text-sm font-bold text-primary">BRÉVAL LE FLOCH</p>
-									<p className="text-center text-xs text-muted-foreground">
-										{dict?.home?.about?.creativeDeveloperImage || 'Creative Developer'}
-									</p>
-								</div>
-							</div>
-						</div>
-					</div>
-				</motion.div>
-			</div>
-		</motion.div>
-	)
-}
-function renderAboutContainer(isInView, ref, container, item, dict, roles) {
-	return <div className="container mx-auto px-4">{renderAboutContent(isInView, ref, container, item, dict, roles)}</div>
 }

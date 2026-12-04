@@ -1,4 +1,7 @@
-import styles from './journey.module.css'
+'use client'
+
+import { motion, useScroll, useSpring } from 'framer-motion'
+import { useRef, useState } from 'react'
 
 const chapters = [
 	{ id: 'beginnings', nodes: ['gaming', 'blender'] },
@@ -8,50 +11,73 @@ const chapters = [
 ]
 
 export default function MyJourneySection({ dict }) {
+	const ref = useRef(null)
+	const [active, setActive] = useState(0)
 	const journey = dict.home.journey
 	const editorial = journey.editorial
+	const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.6', 'end 0.7'] })
+	const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24 })
 	return (
-		<section id="journey" aria-labelledby="journey-title" className={styles.section}>
-			<div className={styles.layout}>
-				<header className={styles.intro}>
-					<p className={styles.eyebrow}>{editorial.eyebrow}</p>
-					<h2 id="journey-title">{journey.title}</h2>
-					<p className={styles.description}>{editorial.description}</p>
-					<span className={styles.signature} aria-hidden="true">
-						Bréval Le Floch
-					</span>
+		<section aria-labelledby="journey-title" className="journey" id="journey">
+			<div className="journey__layout">
+				<header className="journey__intro">
+					<p className="eyebrow">
+						<span className="text-primary">●</span> {editorial.eyebrow}
+					</p>
+					<h2 className="display" id="journey-title">
+						{journey.title}
+					</h2>
+					<p className="journey__description">{editorial.description}</p>
+					<div aria-hidden="true" className="journey__counter">
+						<span className="font-pixel">{String(active + 1).padStart(2, '0')}</span>
+						<span className="eyebrow">/ {String(chapters.length).padStart(2, '0')}</span>
+					</div>
 				</header>
-				<ol className={styles.timeline}>
+				<ol className="journey__timeline" ref={ref}>
+					<motion.span aria-hidden="true" className="journey__progress" style={{ scaleY: progress }} />
 					{chapters.map((chapter, index) => {
 						const copy = editorial.chapters[chapter.id]
 						return (
-							<li key={chapter.id} className={styles.chapter}>
-								<div className={styles.meta}>
-									<span>{String(index + 1).padStart(2, '0')}</span>
-									<span>{copy.period}</span>
-								</div>
-								<h3>{copy.title}</h3>
-								<p className={styles.summary}>{copy.description}</p>
-								<details className={styles.details}>
-									<summary>
-										<span className={styles.closed}>{editorial.readMore}</span>
-										<span className={styles.opened}>{editorial.readLess}</span>
-										<span className={styles.plus} aria-hidden="true" />
-									</summary>
-									<div className={styles.stories}>
-										{chapter.nodes.map(id => {
-											const node = journey.nodes[id]
-											return (
-												<article key={id}>
-													<h4>{node.title}</h4>
-													<p>{node.detailedDescription}</p>
-													<p className={styles.technologies}>{Object.values(node.technologies).join(' · ')}</p>
-												</article>
-											)
-										})}
+							<motion.li
+								className="journey__chapter"
+								data-active={active === index}
+								key={chapter.id}
+								onViewportEnter={() => setActive(index)}
+								viewport={{ margin: '-45% 0px -45% 0px' }}
+							>
+								<motion.div
+									initial={{ opacity: 0, y: 32 }}
+									transition={{ duration: 0.7, ease: [0.2, 0.7, 0.2, 1] }}
+									viewport={{ once: true, amount: 0.2 }}
+									whileInView={{ opacity: 1, y: 0 }}
+								>
+									<div className="journey__meta eyebrow">
+										<span className="font-pixel text-primary">{String(index + 1).padStart(2, '0')}</span>
+										<span>{copy.period}</span>
 									</div>
-								</details>
-							</li>
+									<h3>{copy.title}</h3>
+									<p className="journey__summary">{copy.description}</p>
+									<details className="journey__details">
+										<summary>
+											<span className="journey__closed">{editorial.readMore}</span>
+											<span className="journey__opened">{editorial.readLess}</span>
+											<span aria-hidden="true" className="journey__plus" />
+										</summary>
+										<div className="journey__stories">
+											{chapter.nodes.map(id => {
+												const node = journey.nodes[id]
+												return (
+													<article key={id}>
+														<h4>{node.title}</h4>
+														<p>{node.detailedDescription}</p>
+														<p className="journey__technologies">{Object.values(node.technologies).join(' · ')}</p>
+													</article>
+												)
+											})}
+										</div>
+									</details>
+								</motion.div>
+							</motion.li>
 						)
 					})}
 				</ol>

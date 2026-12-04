@@ -31,7 +31,7 @@ export default async function BlogPage({ params }) {
 	}
 	return (
 		<>
-			{<BlogPageClient blog={blog} jsonLd={jsonLd} similarArticles={similarArticles} slug={slug} />}
+			{<BlogPageClient blog={blog} jsonLd={jsonLd} similarArticles={similarArticles} />}
 			<RouteArt kind="article" />
 		</>
 	)

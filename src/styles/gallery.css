@@ -1,0 +1,168 @@
+/* The art gallery (/artist) — part of the Atelier design layer (see atelier.css). */
+
+.gallery {
+	position: relative;
+	background: hsl(var(--background));
+	color: hsl(var(--foreground));
+}
+.gallery ol,
+.gallery li {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.gallery__intro {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	align-items: end;
+	max-width: 1320px;
+	min-height: 100svh;
+	margin: 0 auto;
+	padding: 120px var(--gutter) clamp(120px, 13vw, 190px);
+}
+.gallery__heading {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	gap: 26px;
+	justify-items: start;
+}
+.gallery__intro .display {
+	font-size: clamp(44px, 7vw, 116px);
+}
+.gallery__lede {
+	max-width: 28em;
+	margin: 0;
+	font-size: clamp(17px, 1.4vw, 21px);
+	line-height: 1.65;
+	color: hsl(var(--muted-foreground));
+	text-wrap: pretty;
+}
+/* The opening piece: the hand-made sakura tree, standing on the edge of the paper wall. */
+.gallery__tree {
+	align-self: stretch;
+	min-height: min(72svh, 760px);
+	margin-bottom: clamp(-150px, -10vw, -90px);
+}
+
+.gallery__wall {
+	position: relative;
+	overflow: visible;
+	padding: clamp(72px, 9vw, 140px) 0 clamp(96px, 12vw, 180px);
+}
+.gallery__wall ol {
+	display: grid;
+	gap: clamp(96px, 13vw, 200px);
+	max-width: 1320px;
+	margin: 0 auto;
+	padding-inline: var(--gutter);
+}
+.gallery__bay {
+	display: grid;
+	grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+	gap: clamp(28px, 6vw, 96px);
+	align-items: end;
+}
+.gallery__bay:nth-child(even) {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+}
+.gallery__bay:nth-child(even) > :first-child {
+	order: 2;
+}
+.gallery__hang {
+	perspective: 1400px;
+}
+.gallery__frame {
+	padding: clamp(10px, 1.2vw, 18px);
+	border: 1px solid hsl(var(--border));
+	border-radius: 6px;
+	background: hsl(var(--card));
+	box-shadow:
+		0 2px 0 hsl(var(--foreground) / 0.05),
+		0 60px 80px -50px hsl(var(--foreground) / 0.45);
+	will-change: transform;
+}
+.gallery__canvas {
+	position: relative;
+	display: block;
+	aspect-ratio: 4 / 3;
+	max-height: 58svh;
+	width: 100%;
+	overflow: hidden;
+	background: hsl(var(--muted));
+}
+.gallery__canvas img {
+	transition: transform 1s var(--ease-out);
+}
+.gallery__canvas:focus-visible {
+	outline: 2px solid hsl(var(--ring));
+	outline-offset: 6px;
+}
+.gallery__label {
+	display: grid;
+	gap: 14px;
+	justify-items: start;
+	padding-bottom: 6px;
+}
+.gallery__label .eyebrow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+}
+.gallery__label .font-pixel {
+	font-size: 15px;
+}
+.gallery__label h2 {
+	margin: 0;
+	font-size: clamp(28px, 2.8vw, 44px);
+	font-weight: 600;
+	line-height: 1.02;
+	letter-spacing: -0.045em;
+}
+.gallery__text,
+.gallery__hint {
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.65;
+	color: hsl(var(--muted-foreground));
+	text-wrap: pretty;
+}
+.gallery__hint {
+	padding-left: 12px;
+	border-left: 2px solid hsl(var(--primary));
+	font-size: 13px;
+}
+.gallery__label .a-btn {
+	margin-top: 8px;
+}
+@media (hover: hover) {
+	.gallery__canvas:hover img {
+		transform: scale(1.05);
+	}
+}
+
+@media (max-width: 900px) {
+	.gallery__intro {
+		grid-template-columns: minmax(0, 1fr);
+		min-height: 0;
+	}
+	.gallery__tree {
+		order: -1;
+		min-height: 46svh;
+		margin-bottom: 0;
+	}
+	.gallery__bay,
+	.gallery__bay:nth-child(even) {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 24px;
+	}
+	.gallery__bay:nth-child(even) > :first-child {
+		order: 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.gallery [style*="transform"] {
+		transform: none !important;
+	}
+}

@@ -1,0 +1,83 @@
+'use client'
+
+import { useAnimations, useGLTF } from '@react-three/drei'
+import { Canvas, useThree } from '@react-three/fiber'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
+import { SkeletonUtils } from 'three-stdlib'
+import { useDitherPass } from './dither-pass'
+
+const MODEL = '/3D/crow_tree-transformed.glb'
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+
+// Framings of the hand-made model: the whole sakura tree, or close on the crow perched in it.
+const VIEWS = {
+	// The model spans roughly 64 × 46 × 64 units, with the crow perched near (-2, 14, -3).
+	tree: { position: [0, 26, 128], target: [0, 17, 0], fov: 34, turn: 1.1 },
+	crow: { position: [24, 20, 36], target: [-2, 14, -3], fov: 30, turn: 0.45 },
+}
+
+function Tree({ view, reduced }) {
+	const group = useRef(null)
+	const pointer = useRef(0)
+	const { gl, camera } = useThree()
+	const { animations, scene } = useGLTF(MODEL)
+	const model = useMemo(() => SkeletonUtils.clone(scene), [scene])
+	const { actions } = useAnimations(animations, group)
+	const { target, turn } = VIEWS[view]
+
+	useEffect(() => {
+		camera.lookAt(...target)
+	}, [camera, target])
+	useEffect(() => {
+		if (reduced) return
+		actions.idle?.play()
+		actions.wind?.play()
+	}, [actions, reduced])
+	useEffect(() => {
+		const onPointer = event => {
+			pointer.current = (event.clientX / window.innerWidth) * 2 - 1
+		}
+		window.addEventListener('pointermove', onPointer, { passive: true })
+		return () => window.removeEventListener('pointermove', onPointer)
+	}, [])
+
+	useDitherPass((uniforms, frame) => {
+		const rect = gl.domElement.getBoundingClientRect()
+		const vh = window.innerHeight
+		if (rect.bottom < 0 || rect.top > vh) return false
+		uniforms.uGain.value = 0.95
+		uniforms.uFloor.value = 0.14
+		uniforms.uTint.value = 0.6
+		// The model turns as its frame travels up the viewport, and leans toward the pointer.
+		const travel = clamp(1 - (rect.top + rect.height) / (vh + rect.height))
+		const sway = reduced ? 0 : Math.sin(frame.clock.elapsedTime * 0.25) * 0.12
+		if (group.current) group.current.rotation.y = -0.5 + travel * turn + pointer.current * 0.25 + sway
+		return true
+	})
+
+	return (
+		<group ref={group}>
+			<primitive object={model} />
+		</group>
+	)
+}
+
+/** The sakura tree and its crow, drawn through the ordered-dither pass. Fills its parent. */
+export default function SakuraScene({ view = 'tree', reduced = false }) {
+	const { position, fov } = VIEWS[view]
+	return (
+		<Canvas
+			camera={{ position, fov, near: 1, far: 800 }}
+			dpr={1}
+			frameloop={reduced ? 'demand' : 'always'}
+			gl={{ antialias: false, alpha: true, powerPreference: 'high-performance' }}
+		>
+			<ambientLight intensity={0.55} />
+			<directionalLight intensity={2.4} position={[14, 30, 24]} />
+			<directionalLight intensity={0.9} position={[-18, 8, -12]} />
+			<Suspense fallback={null}>
+				<Tree reduced={reduced} view={view} />
+			</Suspense>
+		</Canvas>
+	)
+}

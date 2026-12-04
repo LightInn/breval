@@ -1,330 +1,347 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { ArrowLeft, Calendar, Code, ExternalLink, Globe, Tag, Users } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from 'lucide-react'
+import Image from 'next/image'
 import { useFormatter, useTranslations } from 'next-intl'
+import { useRef } from 'react'
 import Markdown from 'react-markdown'
+import { DitherImage } from '@/components/Dither/dither-canvas'
 import ImageWithFallback from '@/components/Global/ImageWithFallback'
-import LocalizedText from '@/components/Global/localized-text'
 import SharedContent from '@/components/Global/shared-content'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import ProjectMedia, { useLoadedImageSource } from '@/components/projects/project-media'
 import { Link } from '@/i18n/navigation'
-import { rgbDataURL } from '@/services/dataurl.services'
-export default function ProjectDetailClient({ project }) {
+
+const HERO_ENTER = ['start 0.8', 'start 0.12']
+const FALLBACK_IMAGE = '/projets.png'
+/** The page already has its <h1>: a top-level markdown heading becomes a section heading. */
+const PROSE = { h1: 'h2' }
+
+const pad = value => String(value).padStart(2, '0')
+
+const reveal = {
+	hidden: { opacity: 0, y: 28 },
+	show: index => ({ opacity: 1, y: 0, transition: { duration: 0.7, delay: index * 0.07, ease: [0.2, 0.7, 0.2, 1] } }),
+}
+const inView = { initial: 'hidden', whileInView: 'show', viewport: { once: true, amount: 0.25 } }
+
+/** Main media first, then the rest of the gallery without repeating it. */
+function projectImages(project) {
+	const main = project?.main_media
+	const media = Array.isArray(project?.media) ? project.media.filter(image => image?.url) : []
+	return main?.url ? [main, ...media.filter(image => image.id !== main.id)] : media
+}
+
+/** The image's own proportions, kept within what a wide frame can show comfortably. */
+function frameRatio(image, min, max) {
+	const ratio = image?.width && image?.height ? image.width / image.height : 1.6
+	return Math.min(max, Math.max(min, ratio))
+}
+
+function Breadcrumb({ title }) {
 	const t = useTranslations('common')
 	const ui = useTranslations('ui')
-	const formatter = useFormatter()
-	// Prioritize main_media, then media array
-	const featuredImage = project?.main_media
-	const mediaArray = Array.isArray(project?.media) ? project.media : []
-
-	// Create display array with main_media first if it exists
-	const displayImages = featuredImage
-		? [featuredImage, ...mediaArray.filter(img => img.id !== featuredImage.id)]
-		: mediaArray
 	return (
-		<div className="relative min-h-screen bg-background text-foreground">
-			<motion.div
-				animate={{
-					opacity: 1,
-					y: 0,
-				}}
-				className="relative z-10 pb-16 pt-20 sm:pb-24"
-				transition={{
-					duration: 0.5,
-				}}
-			>
-				<nav aria-label={ui('breadcrumb')} className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-					<ol className="flex flex-wrap items-center gap-y-2">
-						<li className="list-none">
-							<div className="flex items-center">
-								<Link
-									className="mr-4 list-disc text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-									href={'/projects'}
-								>
-									<ArrowLeft className="mr-2 inline h-4 w-4" />
-									{t('projectsTitle')}
-								</Link>
-								<svg aria-hidden="true" className="h-5 w-auto text-muted-foreground" viewBox="0 0 6 20">
-									<path d="M4.878 4.34H3.551L.27 16.532h1.327l3.281-12.19z" fill="currentColor" />
-								</svg>
-							</div>
-						</li>
+		<nav aria-label={ui('breadcrumb')} className="pd__crumbs">
+			<ol>
+				<li>
+					<Link className="pd__back" href="/projects">
+						<ArrowLeft aria-hidden="true" className="h-4 w-4" />
+						{t('projectsTitle')}
+					</Link>
+				</li>
+				<li aria-current="page">{title}</li>
+			</ol>
+		</nav>
+	)
+}
 
-						<li className="list-none text-sm">
-							<div aria-current="page" className="font-medium text-primary">
-								{project?.title}
-							</div>
-						</li>
-					</ol>
-				</nav>
+function ActionLink({ event, href, solid = false, children }) {
+	return (
+		<a
+			className={solid ? 'a-btn a-btn--solid' : 'a-btn a-btn--ghost'}
+			data-umami-event={event}
+			data-umami-event-url={href}
+			href={href}
+			rel="noopener noreferrer"
+			target="_blank"
+		>
+			{children}
+		</a>
+	)
+}
 
-				<div className="mx-auto mt-8 max-w-2xl px-4 sm:px-6 lg:max-w-7xl lg:px-8">
-					<div className="lg:grid lg:auto-rows-min lg:grid-cols-12 lg:gap-x-8">
-						<div className="lg:col-span-5 lg:col-start-8">
-							<motion.div
-								animate={{
-									opacity: 1,
-									x: 0,
-								}}
-								className="flex flex-col space-y-4"
-								transition={{
-									duration: 0.5,
-									delay: 0.2,
-								}}
-							>
-								<div className="flex flex-wrap items-start justify-between gap-3">
-									<SharedContent kind="project" id={project.id} part="title">
-										<h1 className="text-2xl font-semibold text-foreground">{project?.title}</h1>
-									</SharedContent>
-
-									{project?.date && (
-										<Badge className="flex items-center gap-2" variant="secondary">
-											<Calendar className="h-4 w-4" />
-											{formatter.dateTime(new Date(project.date), { dateStyle: 'long' })}
-										</Badge>
-									)}
-								</div>
-
-								{project.short_description && (
-									<SharedContent kind="project" id={project.id} part="summary">
-										<p className="text-muted-foreground leading-relaxed">{project.short_description}</p>
-									</SharedContent>
-								)}
-								{/* Category and Skills */}
-								<div className="flex flex-wrap gap-2">
-									{project?.category && (
-										<Badge className="flex items-center gap-1" variant="outline">
-											<Tag className="h-3 w-3" />
-											{project.category}
-										</Badge>
-									)}
-									{project?.skills?.slice(0, 5).map((skill, idx) => (
-										<Badge className="text-xs" key={idx} variant="secondary">
-											{skill}
-										</Badge>
-									))}
-									{project?.skills?.length > 5 && (
-										<Badge className="text-xs" variant="secondary">
-											{ui('moreSkills', { count: project.skills.length - 5 })}
-										</Badge>
-									)}
-								</div>
-							</motion.div>
-						</div>
-
-						{/* Image gallery */}
-						<motion.div
-							animate={{
-								opacity: 1,
-								x: 0,
-							}}
-							className="mt-8 lg:col-span-7 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:mt-0"
-							transition={{
-								duration: 0.5,
-								delay: 0.1,
-							}}
-						>
-							<h2 className="sr-only">
-								<LocalizedText id="images" />
-							</h2>
-							<div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-8">
-								{displayImages.map((image, idx) => (
-									<motion.div
-										animate={{
-											opacity: 1,
-											scale: 1,
-										}}
-										className={classNames(
-											idx === 0 ? 'lg:col-span-2 lg:row-span-2' : 'hidden lg:block',
-											'relative overflow-hidden rounded-lg border border-border'
-										)}
-										key={image.id}
-										transition={{
-											delay: 0.1 * idx,
-											duration: 0.5,
-										}}
-									>
-										<SharedContent kind="project" id={idx === 0 ? project.id : undefined} part="image">
-											<ImageWithFallback
-												alt={image.name || `Project image ${idx + 1}`}
-												blurDataURL={rgbDataURL(231, 183, 202)}
-												className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
-												fallbackSrc="/projets.png"
-												height={image.height}
-												placeholder="blur"
-												src={image.url}
-												width={image.width}
-											/>
-										</SharedContent>
-									</motion.div>
-								))}
-							</div>
-						</motion.div>
-
-						<motion.div
-							animate={{
-								opacity: 1,
-								x: 0,
-							}}
-							className="mt-2 lg:col-span-5"
-							transition={{
-								duration: 0.5,
-								delay: 0.3,
-							}}
-						>
-							{/* URL VIEW - Multiple buttons */}
-							<div className="mt-8 flex flex-col gap-4">
-								{project?.live_url && (
-									<Button asChild className="magnetic-button pixel-corners w-full" size="lg">
-										<a
-											data-umami-event="project live link"
-											data-umami-event-url={project?.live_url}
-											href={project?.live_url}
-											rel="noopener noreferrer"
-											target="_blank"
-										>
-											<Globe className="mr-2 h-4 w-4" />
-											{t('liveSite')}
-										</a>
-									</Button>
-								)}
-
-								{project?.url && project?.url !== project?.live_url && (
-									<Button asChild className="magnetic-button pixel-corners w-full" size="lg" variant="outline">
-										<a
-											data-umami-event="project source link"
-											data-umami-event-url={project?.url}
-											href={project?.url}
-											rel="noopener noreferrer"
-											target="_blank"
-										>
-											<Code className="mr-2 h-4 w-4" />
-											{t('sourceCode')}
-										</a>
-									</Button>
-								)}
-
-								{!project?.live_url && project?.url && (
-									<Button asChild className="magnetic-button pixel-corners w-full" size="lg">
-										<a
-											data-umami-event="project link"
-											data-umami-event-url={project?.url}
-											href={project?.url}
-											rel="noopener noreferrer"
-											target="_blank"
-										>
-											<ExternalLink className="mr-2 h-4 w-4" />
-											{t('visitProject')}
-										</a>
-									</Button>
-								)}
-							</div>
-
-							{/* Product details */}
-							<Card className="pixel-corners mt-10 border-border bg-card/50 backdrop-blur-sm">
-								<CardHeader>
-									<h2 className="text-lg font-semibold text-foreground">
-										<LocalizedText id="description" />
-									</h2>
-								</CardHeader>
-								<CardContent>
-									<div className="prose prose-sm text-md text-muted-foreground">
-										{project?.description && <Markdown>{project.description.toString()}</Markdown>}
-									</div>
-								</CardContent>
-							</Card>
-
-							{/* Skills Section */}
-							{project?.skills?.length > 0 && (
-								<Card className="pixel-corners mt-10 border-border bg-card/50 backdrop-blur-sm">
-									<CardHeader>
-										<h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
-											<Code className="h-5 w-5" />
-											{t('technologies')}
-										</h2>
-									</CardHeader>
-									<CardContent>
-										<div className="flex flex-wrap gap-2">
-											{project.skills.map((skill, idx) => (
-												<motion.div
-													animate={{
-														opacity: 1,
-														scale: 1,
-													}}
-													key={idx}
-													transition={{
-														delay: 0.05 * idx,
-														duration: 0.3,
-													}}
-												>
-													<Badge className="cursor-default transition-colors hover:bg-primary/10" variant="outline">
-														{skill}
-													</Badge>
-												</motion.div>
-											))}
-										</div>
-									</CardContent>
-								</Card>
-							)}
-
-							{project?.creators?.length > 0 && (
-								<Card className="pixel-corners mt-10 border-border bg-card/50 backdrop-blur-sm">
-									<CardHeader>
-										<h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
-											<Users className="h-5 w-5" />
-											{t('team')}
-										</h2>
-									</CardHeader>
-									<CardContent>
-										<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-											{project?.creators?.map((creator, idx) => (
-												<motion.div
-													animate={{
-														opacity: 1,
-														y: 0,
-													}}
-													key={idx}
-													transition={{
-														delay: 0.1 * idx,
-														duration: 0.3,
-													}}
-												>
-													<Button
-														asChild
-														className="magnetic-button pixel-corners h-auto w-full justify-start p-4"
-														variant="outline"
-													>
-														<a
-															className="flex flex-col items-start space-y-2"
-															data-umami-event="creator link"
-															data-umami-event-site={creator.site}
-															href={`https://${creator.site}`}
-															rel="noopener noreferrer"
-															target="_blank"
-														>
-															<span className="font-medium text-foreground">{creator.creator}</span>
-															<span className="flex items-center gap-1 text-sm text-muted-foreground">
-																<ExternalLink className="h-3 w-3" />
-																{creator.site}
-															</span>
-														</a>
-													</Button>
-												</motion.div>
-											))}
-										</div>
-									</CardContent>
-								</Card>
-							)}
-						</motion.div>
-					</div>
-				</div>
-			</motion.div>
+/** Live site first; the repository beside it, or on its own as "visit project". */
+function ProjectActions({ project }) {
+	const t = useTranslations('common')
+	const live = project.live_url
+	const source = project.url && project.url !== live ? project.url : null
+	if (live) {
+		return (
+			<div className="pd__actions">
+				<ActionLink event="project live link" href={live} solid>
+					{t('liveSite')}
+					<ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+				</ActionLink>
+				{source ? (
+					<ActionLink event="project source link" href={source}>
+						<Github aria-hidden="true" className="h-4 w-4" />
+						{t('sourceCode')}
+					</ActionLink>
+				) : null}
+			</div>
+		)
+	}
+	if (!source) return null
+	return (
+		<div className="pd__actions">
+			<ActionLink event="project link" href={source} solid>
+				{t('visitProject')}
+				<ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+			</ActionLink>
 		</div>
 	)
 }
-function classNames(...classes) {
-	return classes.filter(Boolean).join(' ')
+
+function DetailHero({ project, position, image }) {
+	return (
+		<section className="pd__top">
+			<div className="pd__inner">
+				<Breadcrumb title={project.title} />
+				<header className="pd__header">
+					<p className="eyebrow pd__kicker">
+						{position ? (
+							<span>
+								<span className="font-pixel text-primary">{pad(position.index)}</span> / {pad(position.total)}
+							</span>
+						) : null}
+						{project.category ? <span>{project.category}</span> : null}
+					</p>
+					<SharedContent id={project.id} kind="project" part="title">
+						<h1 className="display pd__title">{project.title}</h1>
+					</SharedContent>
+					<div className="pd__intro">
+						{project.short_description ? (
+							<SharedContent id={project.id} kind="project" part="summary">
+								<p className="pd__lede">{project.short_description}</p>
+							</SharedContent>
+						) : null}
+						<ProjectActions project={project} />
+					</div>
+				</header>
+				{image ? (
+					<ProjectMedia
+						className="pd__hero-media"
+						from={0.92}
+						interactive={false}
+						lean={11}
+						offset={HERO_ENTER}
+						style={{ aspectRatio: frameRatio(image, 1.3, 2.1) }}
+					>
+						<SharedContent id={project.id} kind="project" part="image">
+							<ImageWithFallback
+								alt={image.alt || image.name || project.title}
+								className="object-cover"
+								fallbackSrc={FALLBACK_IMAGE}
+								fill
+								priority
+								sizes="(max-width: 1320px) 100vw, 1320px"
+								src={image.url}
+							/>
+						</SharedContent>
+					</ProjectMedia>
+				) : null}
+			</div>
+		</section>
+	)
+}
+
+function MetaRow({ label, index, children }) {
+	return (
+		<motion.div className="pd__meta-row" custom={index} variants={reveal} {...inView}>
+			<dt className="eyebrow">{label}</dt>
+			<dd>{children}</dd>
+		</motion.div>
+	)
+}
+
+function Team({ creators }) {
+	return (
+		<ul className="pd__team">
+			{creators.map(creator => (
+				<li key={`${creator.creator}-${creator.site}`}>
+					<a
+						data-umami-event="creator link"
+						data-umami-event-site={creator.site}
+						href={`https://${creator.site}`}
+						rel="noopener noreferrer"
+						target="_blank"
+					>
+						<strong>{creator.creator}</strong>
+						<span>
+							{creator.site}
+							<ArrowUpRight aria-hidden="true" className="h-3 w-3" />
+						</span>
+					</a>
+				</li>
+			))}
+		</ul>
+	)
+}
+
+function ProjectMeta({ project }) {
+	const t = useTranslations('common')
+	const ui = useTranslations('ui')
+	const formatter = useFormatter()
+	const skills = Array.isArray(project.skills) ? project.skills.filter(Boolean) : []
+	const creators = Array.isArray(project.creators) ? project.creators.filter(creator => creator?.site) : []
+	return (
+		<dl className="pd__meta">
+			{project.date ? (
+				<MetaRow index={0} label={ui('projectDate')}>
+					<time dateTime={String(project.date).slice(0, 10)}>
+						{formatter.dateTime(new Date(project.date), { dateStyle: 'long' })}
+					</time>
+				</MetaRow>
+			) : null}
+			{project.category ? (
+				<MetaRow index={1} label={ui('projectCategory')}>
+					{project.category}
+				</MetaRow>
+			) : null}
+			{skills.length > 0 ? (
+				<MetaRow index={2} label={t('technologies')}>
+					<ul className="pd__skills">
+						{skills.map(skill => (
+							<li key={skill}>{skill}</li>
+						))}
+					</ul>
+				</MetaRow>
+			) : null}
+			{creators.length > 0 ? (
+				<MetaRow index={3} label={t('team')}>
+					<Team creators={creators} />
+				</MetaRow>
+			) : null}
+		</dl>
+	)
+}
+
+function ProjectStory({ project }) {
+	const ui = useTranslations('ui')
+	return (
+		<section className="pd__story surface-invert">
+			<div aria-hidden="true" className="dither-edge dither-edge--up dither-edge--outside" />
+			<div className="pd__inner pd__story-grid">
+				<aside className="pd__aside">
+					<ProjectMeta project={project} />
+				</aside>
+				<motion.div className="pd__body" custom={1} variants={reveal} {...inView}>
+					<h2 className="eyebrow pd__label">
+						<span className="text-primary">●</span> {ui('description')}
+					</h2>
+					<div className="pd__prose">
+						{project.description ? <Markdown components={PROSE}>{String(project.description)}</Markdown> : null}
+					</div>
+				</motion.div>
+			</div>
+		</section>
+	)
+}
+
+function Shots({ images, title }) {
+	const ui = useTranslations('ui')
+	if (images.length === 0) return null
+	const last = images.length - 1
+	return (
+		<section className="pd__gallery">
+			<div className="pd__inner">
+				<h2 className="eyebrow pd__label">
+					<span className="text-primary">●</span> {ui('images')}
+					<span className="font-pixel text-primary">{pad(images.length)}</span>
+				</h2>
+				<ul className="pd__shots">
+					{images.map((image, index) => (
+						<li data-wide={index % 3 === 0 || (index === last && index % 3 === 1)} key={image.id ?? image.url}>
+							<ProjectMedia
+								className="pd__shot"
+								from={0.94}
+								interactive={false}
+								lean={8}
+								style={{ aspectRatio: frameRatio(image, 0.7, 2.4) }}
+							>
+								<ImageWithFallback
+									alt={image.alt || image.name || `${title} — ${index + 2}`}
+									className="object-cover"
+									fallbackSrc={FALLBACK_IMAGE}
+									fill
+									sizes="(max-width: 900px) 100vw, 1320px"
+									src={image.url}
+								/>
+							</ProjectMedia>
+						</li>
+					))}
+				</ul>
+			</div>
+		</section>
+	)
+}
+
+function NextThumb({ next }) {
+	const ref = useRef(null)
+	const source = useLoadedImageSource(ref)
+	return (
+		<div aria-hidden="true" className="pd__next-thumb" ref={ref}>
+			<SharedContent id={next.id} kind="project" part="image">
+				<Image alt="" className="object-cover" fill sizes="(max-width: 900px) 80vw, 520px" src={next.image} />
+			</SharedContent>
+			{source ? <DitherImage src={source} /> : null}
+		</div>
+	)
+}
+
+function NextProject({ next }) {
+	const ui = useTranslations('ui')
+	if (!next) return null
+	return (
+		<section aria-labelledby="next-project-title" className="pd__next">
+			<div className="pd__inner pd__next-grid">
+				<div className="pd__next-copy">
+					<p className="eyebrow pd__kicker">
+						<span>
+							<span className="text-primary">●</span> {ui('projectNext')}
+						</span>
+						<span className="font-pixel text-primary">{pad(next.index)}</span>
+						{next.category ? <span>{next.category}</span> : null}
+					</p>
+					<h2 className="pd__next-title" id="next-project-title">
+						<Link className="pd__next-link" href={`/projects/${next.slug}`} prefetch>
+							<SharedContent id={next.id} kind="project" part="title">
+								<span>{next.title}</span>
+							</SharedContent>
+						</Link>
+					</h2>
+					<span aria-hidden="true" className="pd__next-arrow">
+						<ArrowRight className="h-6 w-6" />
+					</span>
+				</div>
+				{next.image ? <NextThumb next={next} /> : null}
+			</div>
+		</section>
+	)
+}
+
+export default function ProjectDetailClient({ project, position = null, next = null }) {
+	const [hero, ...shots] = projectImages(project)
+	return (
+		<main className="pd">
+			<DetailHero image={hero} position={position} project={project} />
+			<ProjectStory project={project} />
+			<div className="pd__after">
+				<div aria-hidden="true" className="dither-edge dither-edge--down" />
+				<Shots images={shots} title={project.title} />
+				<NextProject next={next} />
+			</div>
+		</main>
+	)
 }

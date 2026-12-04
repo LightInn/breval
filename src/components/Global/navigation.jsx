@@ -1,9 +1,7 @@
 'use client'
 import { Menu, X } from 'lucide-react'
-import { Suspense, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import BrandMark from '@/components/Global/brand-mark'
-import LocaleSwitcher from '@/components/Global/locale-switcher'
-import ThemeSwitcher from '@/components/Global/theme-switcher'
 import { Button } from '@/components/ui/button'
 import { Link, usePathname } from '@/i18n/navigation'
 export default function Navigation({ dict }) {
@@ -38,10 +36,6 @@ export default function Navigation({ dict }) {
 						))}
 					</div>
 					<div className="site-header__tools">
-						<Suspense fallback={<div className="h-9 w-24" />}>
-							<LocaleSwitcher />
-						</Suspense>
-						<ThemeSwitcher />
 						<Button
 							className="site-header__menu"
 							variant="ghost"

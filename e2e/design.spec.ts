@@ -30,10 +30,10 @@ test('Hairline figures replace decorative layers on public routes', async ({ pag
 	await figure.screenshot({ path: '.tmp/hairline-projects.png' })
 })
 
-test('light theme tokens meet normal text contrast requirements', async ({ page }) => {
+test('the single theme ignores the system preference and keeps normal text contrast', async ({ page }) => {
 	await page.emulateMedia({ colorScheme: 'light' })
 	await page.goto('/en/projects')
-	await expect(page.locator('html')).toHaveClass(/light/)
+	await expect(page.locator('html')).toHaveClass(/dark/)
 	const ratios = await page.evaluate(() => {
 		function color(variable: string) {
 			const node = document.createElement('span')

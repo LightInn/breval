@@ -55,11 +55,12 @@
 			"downloadResume": "Mon CV",
 			"githubButton": "GitHub",
 			"linkedinButton": "LinkedIn",
-			"creativeDeveloperImage": "Développeur créatif"
+			"creativeDeveloperImage": "Développeur créatif",
+			"eyebrow": "À propos"
 		},
 		"projects": {
 			"name": "Projets",
-			"title": "Mes meilleures",
+			"title": "Mes meilleurs",
 			"description": "Un aperçu de mes créations et projets techniques. Chaque projet représente un défi et une occasion d’apprendre.",
 			"viewProject": "Voir mes réalisations",
 			"seeMore": "Voir plus",
@@ -69,7 +70,9 @@
 			"defaultTagWebDev": "Développement web",
 			"descriptionNotAvailable": "Description indisponible.",
 			"untitledProject": "Projet sans titre",
-			"noProjectsAvailable": "Aucun projet disponible pour le moment."
+			"noProjectsAvailable": "Aucun projet disponible pour le moment.",
+			"eyebrow": "Travaux choisis",
+			"more": "Il en reste sur l’étagère."
 		},
 		"journey": {
 			"title": "Mon parcours",
@@ -312,6 +315,18 @@
 					}
 				}
 			}
+		},
+		"statement": {
+			"text": "Je suis *développeur créatif* & artisan du numérique : je façonne des interfaces _à la main_ et l’~infrastructure~ qui les fait vivre."
+		},
+		"play": {
+			"eyebrow": "Terrain de jeu",
+			"cta": "Entrer dans la galerie"
+		},
+		"contact": {
+			"eyebrow": "Contact",
+			"title": "Créons quelque chose",
+			"accent": "ensemble."
 		}
 	},
 	"projects": {
@@ -426,8 +441,15 @@
 		"allProjects": "Tous les projets",
 		"emptyProjects": "Aucun projet dans cette catégorie.",
 		"untitledProject": "Projet sans titre",
+		"projectCount": "{count, plural, one {# projet} other {# projets}}",
+		"projectNext": "Projet suivant",
+		"projectDate": "Date",
+		"projectCategory": "Catégorie",
 		"noRelated": "Aucun article similaire trouvé.",
 		"breadcrumb": "Fil d’Ariane",
+		"blogContents": "Sommaire",
+		"blogCopyCode": "Copier",
+		"blogCodeCopied": "Copié",
 		"images": "Images",
 		"description": "Description",
 		"categoryCount": "{category} · {count, plural, one {# article} other {# articles}}",

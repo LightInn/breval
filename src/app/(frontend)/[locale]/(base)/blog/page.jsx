@@ -23,67 +23,47 @@ async function BlogsContent({ params }) {
 		unstable_rethrow(error)
 		console.error('Error fetching blogs in BlogPage:', error)
 		return (
-			<div className="min-h-screen bg-background pt-20 text-foreground">
-				<div className="container mx-auto px-4 py-20 text-center">
-					<h1 className="mb-4 text-4xl font-bold">
-						<LocalizedText id="errorArticles" />
-					</h1>
-					<p className="text-red-400">
-						<LocalizedText id="tryAgain" />
-					</p>
-					{/* For debugging: <p className="text-xs text-gray-500 mt-2">Detail: {error.message}</p> */}
+			<main className="blog">
+				<div className="blog__inner">
+					<header className="blog-head">
+						<p className="eyebrow">
+							<span className="text-primary">●</span> brev.al / blog
+						</p>
+						<h1 className="display">
+							<LocalizedText id="errorArticles" />
+						</h1>
+						<p className="blog-head__lede" role="alert">
+							<LocalizedText id="tryAgain" />
+						</p>
+					</header>
 				</div>
-			</div>
+			</main>
 		)
 	}
 }
+
+/** Mirrors the page: a title block, the featured article and a few index rows. */
 function BlogSkeleton() {
 	return (
-		<div className="min-h-screen bg-background pt-20 text-foreground">
-			<div className="container mx-auto px-4 py-20">
-				<div className="mb-12 text-center">
-					<div className="mx-auto mb-4 h-10 w-3/4 animate-pulse rounded bg-muted md:h-14"></div>
-					<div className="mx-auto h-4 w-1/2 animate-pulse rounded bg-muted"></div>
+		<div aria-busy="true" className="blog blog-skeleton">
+			<div className="blog__inner">
+				<div className="blog-head">
+					<span className="blog-skeleton__bar" style={{ width: 120, height: 12 }} />
+					<span
+						className="blog-skeleton__bar"
+						style={{ width: 'min(100%, 760px)', height: 'clamp(44px, 7vw, 108px)' }}
+					/>
+					<span className="blog-skeleton__bar" style={{ width: 'min(100%, 420px)', height: 18 }} />
 				</div>
-				<div className="mb-8 flex flex-wrap justify-center gap-3">
-					{Array.from({
-						length: 5,
-					}).map((_, i) => (
-						<div className="h-8 w-24 animate-pulse rounded bg-muted" key={i} />
-					))}
-				</div>
-				<div className="mb-16 animate-pulse rounded-lg border border-gray-700 bg-muted/50 p-6 md:p-8">
-					<div className="md:flex">
-						<div className="h-64 rounded bg-muted/60 md:h-auto md:w-1/2"></div>
-						<div className="flex flex-col justify-between p-6 md:w-1/2 md:p-8">
-							<div>
-								<div className="mb-4 h-8 w-3/4 rounded bg-muted/60"></div>
-								<div className="mb-2 h-4 w-full rounded bg-muted/60"></div>
-								<div className="mb-6 h-4 w-5/6 rounded bg-muted/60"></div>
-							</div>
-							<div className="flex gap-4">
-								<div className="h-10 w-32 rounded bg-muted/60"></div>
-							</div>
-						</div>
+				<div className="blog-feature">
+					<div className="blog-feature__copy">
+						<span className="blog-skeleton__bar" style={{ width: 200, height: 12 }} />
+						<span className="blog-skeleton__bar" style={{ width: '90%', height: 56 }} />
+						<span className="blog-skeleton__bar" style={{ width: '70%', height: 18 }} />
 					</div>
-				</div>
-				<div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-					{Array.from({
-						length: 6,
-					}).map((_, i) => (
-						<div className="h-80 animate-pulse rounded-lg bg-muted" key={i}>
-							<div className="h-48 rounded-t-lg bg-muted/60"></div>
-							<div className="p-6">
-								<div className="mb-2 h-6 w-3/4 rounded bg-muted/60"></div>
-								<div className="mb-1 h-4 w-full rounded bg-muted/60"></div>
-								<div className="mb-4 h-4 w-5/6 rounded bg-muted/60"></div>
-								<div className="flex flex-wrap gap-2">
-									<div className="h-5 w-16 rounded-full bg-muted/60"></div>
-									<div className="h-5 w-20 rounded-full bg-muted/60"></div>
-								</div>
-							</div>
-						</div>
-					))}
+					<div className="blog-feature__stage">
+						<div className="blog-feature__media blog-skeleton__bar" />
+					</div>
 				</div>
 			</div>
 		</div>

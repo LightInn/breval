@@ -55,7 +55,8 @@
 			"downloadResume": "Resume",
 			"githubButton": "GitHub",
 			"linkedinButton": "LinkedIn",
-			"creativeDeveloperImage": "Creative Developer"
+			"creativeDeveloperImage": "Creative Developer",
+			"eyebrow": "About"
 		},
 		"projects": {
 			"name": "Projects",
@@ -69,7 +70,9 @@
 			"defaultTagWebDev": "Web Development",
 			"descriptionNotAvailable": "Description not available.",
 			"untitledProject": "Untitled project",
-			"noProjectsAvailable": "No projects available at the moment."
+			"noProjectsAvailable": "No projects available at the moment.",
+			"eyebrow": "Selected work",
+			"more": "There is more on the shelf."
 		},
 		"journey": {
 			"title": "My Journey",
@@ -312,6 +315,18 @@
 					}
 				}
 			}
+		},
+		"statement": {
+			"text": "I am a *creative developer* & digital artisan, crafting interfaces _by hand_ and the ~infrastructure~ that keeps them alive."
+		},
+		"play": {
+			"eyebrow": "Playground",
+			"cta": "Enter the gallery"
+		},
+		"contact": {
+			"eyebrow": "Contact",
+			"title": "Let’s make something",
+			"accent": "together."
 		}
 	},
 	"projects": {
@@ -426,8 +441,15 @@
 		"allProjects": "All projects",
 		"emptyProjects": "No projects available in this category.",
 		"untitledProject": "Untitled project",
+		"projectCount": "{count, plural, one {# project} other {# projects}}",
+		"projectNext": "Next project",
+		"projectDate": "Date",
+		"projectCategory": "Category",
 		"noRelated": "No related articles found.",
 		"breadcrumb": "Breadcrumb",
+		"blogContents": "Contents",
+		"blogCopyCode": "Copy",
+		"blogCodeCopied": "Copied",
 		"images": "Images",
 		"description": "Description",
 		"categoryCount": "{category} · {count, plural, one {# article} other {# articles}}",

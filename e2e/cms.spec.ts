@@ -316,25 +316,14 @@ test('CMS edits invalidate cached content and depublishing removes it', async ({
 	expect(await removed.text()).not.toContain('Updated cached project')
 })
 
-test('appearance follows system changes and remembers explicit choices', async ({ page }) => {
+test('the site has one imposed look: no appearance control, language switch in the footer', async ({ page }) => {
 	await page.emulateMedia({ colorScheme: 'light' })
 	await page.goto('/en/projects')
-	await expect(page.locator('html')).toHaveClass(/light/)
-	const choose = async (name: string) => {
-		await page.getByRole('button', { name: 'Appearance', exact: true }).click()
-		await page.getByRole('menuitemradio', { name, exact: true }).click()
-	}
-	await choose('Dark')
 	await expect(page.locator('html')).toHaveClass(/dark/)
-	await page.reload()
-	await expect(page.locator('html')).toHaveClass(/dark/)
-	await choose('Light')
-	await expect(page.locator('html')).toHaveClass(/light/)
-	await choose('System')
-	await page.emulateMedia({ colorScheme: 'dark' })
-	await expect(page.locator('html')).toHaveClass(/dark/)
-	await page.emulateMedia({ colorScheme: 'light' })
-	await expect(page.locator('html')).toHaveClass(/light/)
+	await expect(page.getByRole('button', { name: 'Appearance', exact: true })).toHaveCount(0)
+	await expect(page.locator('.site-header').getByRole('button', { name: 'Français', exact: true })).toHaveCount(0)
+	await page.locator('.site-footer').getByRole('button', { name: 'Français', exact: true }).click()
+	await expect(page).toHaveURL(/\/fr\/projects/)
 })
 
 test('mobile pages keep readable margins and working legal links', async ({ page }) => {
