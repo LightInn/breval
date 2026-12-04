@@ -14,7 +14,6 @@
 .gallery__intro {
 	position: relative;
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 	align-items: end;
 	max-width: 1320px;
 	min-height: 100svh;
@@ -39,11 +38,13 @@
 	color: hsl(var(--muted-foreground));
 	text-wrap: pretty;
 }
-/* The opening piece: the hand-made sakura tree, standing on the edge of the paper wall. */
+/* The opening piece: the hand-made sakura tree. Its canvas spans the whole hero, wider than
+   the text column, so the model is never cropped by its own box. */
 .gallery__tree {
-	align-self: stretch;
-	min-height: min(72svh, 760px);
-	margin-bottom: clamp(-150px, -10vw, -90px);
+	position: absolute;
+	inset: 0 auto 0 50%;
+	width: 100vw;
+	transform: translateX(-50%);
 }
 
 .gallery__wall {
@@ -148,9 +149,12 @@
 		min-height: 0;
 	}
 	.gallery__tree {
+		position: relative;
+		inset: auto;
 		order: -1;
+		width: 100%;
 		min-height: 46svh;
-		margin-bottom: 0;
+		transform: none;
 	}
 	.gallery__bay,
 	.gallery__bay:nth-child(even) {

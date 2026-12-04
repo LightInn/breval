@@ -12,7 +12,8 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 // Framings of the hand-made model: the whole sakura tree, or close on the crow perched in it.
 const VIEWS = {
 	// The model spans roughly 64 × 46 × 64 units, with the crow perched near (-2, 14, -3).
-	tree: { position: [0, 26, 128], target: [0, 17, 0], fov: 34, turn: 1.1 },
+	// `shift` slides the model sideways (as a share of the half-width) when the canvas is wide.
+	tree: { position: [0, 26, 150], target: [0, 17, 0], fov: 34, turn: 1.1, shift: 0.5, narrow: 178 },
 	crow: { position: [24, 20, 36], target: [-2, 14, -3], fov: 30, turn: 0.45 },
 }
 
@@ -23,7 +24,7 @@ function Tree({ view, reduced }) {
 	const { animations, scene } = useGLTF(MODEL)
 	const model = useMemo(() => SkeletonUtils.clone(scene), [scene])
 	const { actions } = useAnimations(animations, group)
-	const { target, turn } = VIEWS[view]
+	const { target, turn, shift = 0, narrow, position, fov } = VIEWS[view]
 
 	useEffect(() => {
 		camera.lookAt(...target)
@@ -51,7 +52,18 @@ function Tree({ view, reduced }) {
 		// The model turns as its frame travels up the viewport, and leans toward the pointer.
 		const travel = clamp(1 - (rect.top + rect.height) / (vh + rect.height))
 		const sway = reduced ? 0 : Math.sin(frame.clock.elapsedTime * 0.25) * 0.12
-		if (group.current) group.current.rotation.y = -0.5 + travel * turn + pointer.current * 0.25 + sway
+		if (!group.current) return true
+		group.current.rotation.y = -0.5 + travel * turn + pointer.current * 0.25 + sway
+		// Wide canvases place the model to one side; narrow ones step back so it never touches an edge.
+		const aspect = rect.width / rect.height
+		const wide = aspect > 1.25
+		const distance = wide || !narrow ? position[2] : narrow
+		if (camera.position.z !== distance) {
+			camera.position.z = distance
+			camera.lookAt(...target)
+		}
+		const halfWidth = Math.tan((fov * Math.PI) / 360) * distance * aspect
+		group.current.position.x = wide ? halfWidth * shift : 0
 		return true
 	})
 
