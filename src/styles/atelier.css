@@ -1392,3 +1392,75 @@
 	mask-image: radial-gradient(ellipse 62% 60% at 55% 50%, #000 62%, transparent 100%);
 	-webkit-mask-image: radial-gradient(ellipse 62% 60% at 55% 50%, #000 62%, transparent 100%);
 }
+
+/* ---------- Scroll effects ---------- */
+
+.scroll-fx {
+	position: absolute;
+	width: 0;
+	height: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	/* Speed: media frames lean with the scroll… */
+	.work__stage,
+	.gallery__hang,
+	.play__media,
+	.blog-row__thumb,
+	.pd__shot {
+		transform: skewY(calc(var(--scroll-v, 0) * -3deg));
+	}
+	/* …and, past a threshold, their colour channels pull apart (chromatic aberration). */
+	html[data-scrolling="true"]
+	:is(
+		.work__media,
+		.gallery__frame,
+		.play__media,
+		.about__portrait,
+		.blog-feature__media,
+		.blog-row__thumb,
+		.post-cover__media,
+		.pd__hero-media,
+		.pd__shot,
+		.pl__featured [class^="pm-"],
+		.pl__item [class^="pm-"],
+		.display,
+		.intro__title,
+		.contact__title,
+		.site-footer__word
+	) {
+		filter: url("#fx-chroma");
+	}
+
+	/* Position: blocks bend around the viewport edges as if the page were a slow cylinder —
+	   leaning back as they rise in, flat while they are read, tipping forward as they leave. */
+	@supports (animation-timeline: view()) {
+		.work__meta,
+		.about__roles a,
+		.gallery__label,
+		.blog-row__link,
+		.legal__sections section,
+		.pl__featured-body,
+		.site-footer__word {
+			animation: fx-bend linear both;
+			animation-timeline: view();
+			animation-range: entry 0% exit 100%;
+			transform-origin: 50% 50%;
+		}
+	}
+}
+@keyframes fx-bend {
+	0% {
+		opacity: 0;
+		transform: perspective(900px) rotateX(-32deg) translateY(48px) scale(0.94);
+	}
+	24%,
+	80% {
+		opacity: 1;
+		transform: perspective(900px) rotateX(0deg) translateY(0) scale(1);
+	}
+	100% {
+		opacity: 0.25;
+		transform: perspective(900px) rotateX(26deg) translateY(-36px) scale(0.95);
+	}
+}

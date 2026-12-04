@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import Footer from '@/components/Global/footer'
 import Navigation from '@/components/Global/navigation'
 import Pointer from '@/components/Global/pointer'
+import ScrollFx from '@/components/Global/scroll-fx'
 import { ThemeProvider } from '@/components/Global/theme-provider'
 import { getDictionary } from '@/lib/get-dictionary'
 export default async function RootLayout({ children, params }) {
@@ -10,6 +11,7 @@ export default async function RootLayout({ children, params }) {
 	return (
 		<ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} forcedTheme="dark">
 			<Pointer />
+			<ScrollFx />
 			<Suspense fallback={null}>
 				<Navigation dict={dict} />
 			</Suspense>
