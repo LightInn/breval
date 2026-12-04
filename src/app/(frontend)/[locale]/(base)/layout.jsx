@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import Footer from '@/components/Global/footer'
 import Navigation from '@/components/Global/navigation'
 import Pointer from '@/components/Global/pointer'
+import RouteCurtain from '@/components/Global/route-curtain'
 import ScrollFx from '@/components/Global/scroll-fx'
 import { ThemeProvider } from '@/components/Global/theme-provider'
 import Wanderers from '@/components/Global/wanderers'
@@ -12,6 +13,7 @@ export default async function RootLayout({ children, params }) {
 	return (
 		<ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} forcedTheme="dark">
 			<Pointer />
+			<RouteCurtain />
 			<ScrollFx />
 			<Wanderers />
 			<Suspense fallback={null}>
