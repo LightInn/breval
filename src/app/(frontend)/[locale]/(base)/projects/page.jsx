@@ -66,17 +66,13 @@ function ProjectSkeleton() {
 }
 
 export async function generateMetadata({ params }) {
-	return sectionMetadata('/projects', (await params).locale, 'projectsTitle')
+	return sectionMetadata('/projects', (await params).locale, 'projectsTitle', 'metadataProjectsDescription')
 }
 
 export default function ProjectsPage(props) {
 	return (
 		<>
-			{
-				<Suspense fallback={<ProjectSkeleton />}>
-					<ProjectsContent {...props} />
-				</Suspense>
-			}
+			<ProjectsContent {...props} />
 			<RouteArt kind="projects" />
 		</>
 	)

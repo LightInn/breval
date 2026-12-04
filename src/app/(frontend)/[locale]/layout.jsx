@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import { hasLocale } from 'next-intl'
-import { getMessages } from 'next-intl/server'
-import { sectionMetadata } from '@/i18n/metadata'
+import { getMessages, getTranslations } from 'next-intl/server'
+import { openGraphBase, SITE_NAME, shareImage, TITLE_TEMPLATE } from '@/i18n/metadata'
 import WebsiteIntl from '@/i18n/provider'
 import { routing } from '@/i18n/routing'
 export function generateStaticParams() {
@@ -28,9 +28,19 @@ const geistPixelSquare = localFont({
 	fallback: ['Geist Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
 	adjustFontFallback: false,
 })
+/** Defaults only: each page declares its own canonical, hreflang and share card. */
 export async function generateMetadata({ params }) {
 	const { locale } = await params
-	return { ...(await sectionMetadata('/', locale)), metadataBase: new URL(siteMetaData.siteUrl) }
+	const t = await getTranslations({ locale, namespace: 'common' })
+	const title = `${t('metadataHome')} | ${SITE_NAME}`
+	return {
+		metadataBase: new URL(siteMetaData.siteUrl),
+		title: { default: title, template: TITLE_TEMPLATE },
+		description: t('metadataDescription'),
+		icons: { icon: [{ url: '/favicon.ico' }, { url: '/favicon.png', type: 'image/png' }] },
+		openGraph: { ...openGraphBase(locale), title, type: 'website', images: [shareImage(locale, title)] },
+		twitter: { card: 'summary_large_image' },
+	}
 }
 export default async function RootLayout({ children, params }) {
 	const { locale } = await params
@@ -74,6 +84,10 @@ export default async function RootLayout({ children, params }) {
 				>
 					{children}
 				</WebsiteIntl>
+				{/* Without JavaScript nothing would ever reveal the scroll-animated blocks. */}
+				<noscript>
+					<style>{'[style*="opacity:0"]{opacity:1!important;transform:none!important}'}</style>
+				</noscript>
 			</body>
 		</html>
 	)

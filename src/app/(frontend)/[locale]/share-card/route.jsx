@@ -1,12 +1,14 @@
 import { ImageResponse } from 'next/og'
+import { hasLocale } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
-export const size = {
-	width: 1200,
-	height: 630,
-}
-export const contentType = 'image/png'
-export default async function Image({ params }) {
+import { routing } from '@/i18n/routing'
+
+const size = { width: 1200, height: 630 }
+
+/** The share card (Open Graph / Twitter image) of a locale, at a stable URL: /en/share-card. */
+export async function GET(_request, { params }) {
 	const { locale } = await params
+	if (!hasLocale(routing.locales, locale)) return new Response('Not found', { status: 404 })
 	const common = await getTranslations({ locale, namespace: 'common' })
 	const t = await getTranslations({ locale, namespace: 'ui' })
 	return new ImageResponse(

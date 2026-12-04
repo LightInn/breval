@@ -2,7 +2,9 @@ import RouteArt from '@/components/Global/route-art'
 export const instant = false
 
 import { notFound } from 'next/navigation'
-import { localizedAlternates } from '@/i18n/metadata'
+import { getTranslations } from 'next-intl/server'
+import { pageMetadata } from '@/i18n/metadata'
+import { absoluteUrl, breadcrumbList, PERSON } from '@/lib/json-ld'
 import getAllBlogs, { withoutContent } from '@/services/blog.services'
 import siteMetadata from '@/utils/siteMetaData'
 import BlogPageClient from './BlogPageClient'
@@ -19,15 +21,31 @@ export default async function BlogPage({ params }) {
 	const similarArticles = withoutContent(
 		allBlogs.filter(article => article.url !== blog.url && article.tags.some(tag => blog.tags.includes(tag)))
 	)
+	const t = await getTranslations({ locale, namespace: 'common' })
+	const url = absoluteUrl(`/${locale}/blog/articles/${blog.url}`)
 	const jsonLd = {
 		'@context': 'https://schema.org',
-		'@type': 'NewsArticle',
-		headline: blog.title,
-		description: blog.describe,
-		image: [articleImage(blog)],
-		datePublished: blog.publishedAt,
-		dateModified: blog.updatedAt || blog.publishedAt,
-		author: [{ '@type': 'Person', name: siteMetadata.author, url: siteMetadata.siteUrl }],
+		'@graph': [
+			{
+				'@type': 'BlogPosting',
+				'@id': `${url}#article`,
+				headline: blog.title,
+				description: blog.describe,
+				image: [articleImage(blog)],
+				datePublished: blog.publishedAt,
+				dateModified: blog.updatedAt || blog.publishedAt,
+				inLanguage: locale,
+				url,
+				mainEntityOfPage: url,
+				author: { '@id': PERSON['@id'] },
+				publisher: { '@id': PERSON['@id'] },
+			},
+			PERSON,
+			breadcrumbList([
+				{ name: t('blogTitle'), path: `/${locale}/blog` },
+				{ name: blog.title, path: `/${locale}/blog/articles/${blog.url}` },
+			]),
+		],
 	}
 	return (
 		<>
@@ -47,25 +65,18 @@ export async function generateMetadata({ params }) {
 		en: `/blog/articles/${english.find(article => article.id === blog.id)?.url || blog.url}`,
 		fr: `/blog/articles/${french.find(article => article.id === blog.id)?.url || blog.url}`,
 	}
-	const alternates = localizedAlternates(`/blog/articles/${blog.url}`, locale, paths)
-	const url = alternates.canonical
-	const images = [articleImage(blog)]
-	return {
+	return pageMetadata({
+		pathname: `/blog/articles/${blog.url}`,
+		locale,
+		paths,
 		title: blog.title,
 		description: blog.describe,
-		alternates,
-		openGraph: {
-			title: blog.title,
-			description: blog.describe,
-			url,
-			siteName: siteMetadata.title,
-			type: 'article',
-			locale: locale === 'fr' ? 'fr_FR' : 'en_US',
-			images,
+		type: 'article',
+		images: [{ url: articleImage(blog), alt: blog.title }],
+		article: {
 			authors: [siteMetadata.author],
 			publishedTime: blog.publishedAt,
 			modifiedTime: blog.updatedAt || blog.publishedAt,
 		},
-		twitter: { card: 'summary_large_image', title: blog.title, description: blog.describe, images },
-	}
+	})
 }

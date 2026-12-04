@@ -271,7 +271,7 @@ function Shots({ images, title }) {
 								style={{ aspectRatio: frameRatio(image, 0.7, 2.4) }}
 							>
 								<ImageWithFallback
-									alt={image.alt || image.name || `${title} — ${index + 2}`}
+									alt={image.alt || image.name || `${title} ${index + 2}`}
 									className="object-cover"
 									fallbackSrc={FALLBACK_IMAGE}
 									fill

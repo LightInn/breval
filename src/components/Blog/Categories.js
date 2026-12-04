@@ -1,21 +1,6 @@
-const pattern1 = /\s+/g
-const pattern2 = /[^\w-]+/g
-const pattern3 = /--+/g
-const pattern4 = /^-+/
-const pattern5 = /-+$/
-
+import { tagSlug as slugify } from '@/lib/tag-slug'
 import Category from './Category'
 
-const slugify = text => {
-	return text
-		.toString()
-		.toLowerCase()
-		.replace(pattern1, '-') // Replace spaces with hyphens
-		.replace(pattern2, '') // Remove non-alphanumeric characters
-		.replace(pattern3, '-') // Replace multiple hyphens with a single hyphen
-		.replace(pattern4, '') // Remove hyphens from the beginning of the string
-		.replace(pattern5, '') // Remove hyphens from the end of the string
-}
 const Categories = ({ currentSlug, categories }) => {
 	return (
 		<ul className="blog-filters">

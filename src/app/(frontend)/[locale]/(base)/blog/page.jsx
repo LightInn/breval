@@ -71,17 +71,13 @@ function BlogSkeleton() {
 }
 
 export async function generateMetadata({ params }) {
-	return sectionMetadata('/blog', (await params).locale, 'blogTitle')
+	return sectionMetadata('/blog', (await params).locale, 'blogTitle', 'metadataBlogDescription')
 }
 
 export default function BlogPage(props) {
 	return (
 		<>
-			{
-				<Suspense fallback={<BlogSkeleton />}>
-					<BlogsContent {...props} />
-				</Suspense>
-			}
+			<BlogsContent {...props} />
 			<RouteArt kind="blog" />
 		</>
 	)

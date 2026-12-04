@@ -2,27 +2,48 @@ import RouteArt from '@/components/Global/route-art'
 export const instant = false
 
 import { notFound } from 'next/navigation'
-import { localizedAlternates } from '@/i18n/metadata'
+import { getTranslations } from 'next-intl/server'
+import JsonLd from '@/components/Global/json-ld'
+import { pageMetadata } from '@/i18n/metadata'
+import { absoluteUrl, breadcrumbList, PERSON } from '@/lib/json-ld'
 import { getProject, getProjects } from '@/services/projects.services'
 import ProjectDetailClient from './ProjectDetailClient'
 export async function generateMetadata({ params }) {
 	const { id, locale } = await params
 	const project = await getProject(id, locale)
 	if (!project) notFound()
-	const alternates = localizedAlternates(`/projects/${project.slug}`, locale)
-	const image = project.main_media?.url || project.media?.[0]?.url || '/logo.png'
-	return {
-		title: `${project.title} | Bréval Le Floch`,
-		description: (project.short_description || project.description || '').slice(0, 160),
-		alternates,
-		openGraph: {
-			title: project.title,
-			url: alternates.canonical,
-			locale: locale === 'fr' ? 'fr_FR' : 'en_US',
-			images: [{ url: image }],
-			type: 'article',
+	const image = project.main_media?.url || project.media?.[0]?.url
+	return pageMetadata({
+		pathname: `/projects/${project.slug}`,
+		locale,
+		title: project.title,
+		description: summary(project),
+		images: image ? [{ url: absoluteUrl(image), alt: project.title }] : undefined,
+	})
+}
+
+const summary = project => (project.short_description || project.description || '').slice(0, 160)
+
+function projectGraph(project, locale, listName) {
+	const url = absoluteUrl(`/${locale}/projects/${project.slug}`)
+	const image = project.main_media?.url || project.media?.[0]?.url
+	return [
+		{
+			'@type': 'CreativeWork',
+			'@id': `${url}#work`,
+			name: project.title,
+			description: summary(project),
+			url,
+			inLanguage: locale,
+			creator: { '@id': PERSON['@id'] },
+			...(image ? { image: absoluteUrl(image) } : {}),
 		},
-	}
+		PERSON,
+		breadcrumbList([
+			{ name: listName, path: `/${locale}/projects` },
+			{ name: project.title, path: `/${locale}/projects/${project.slug}` },
+		]),
+	]
 }
 
 /** Where this project sits in the list, and the one that follows it (wrapping around). */
@@ -56,8 +77,10 @@ export default async function ProjectDetail(props) {
 		notFound()
 	}
 	const { position, next } = neighbours(await getProjects(locale), project.slug)
+	const t = await getTranslations({ locale, namespace: 'common' })
 	return (
 		<>
+			<JsonLd graph={projectGraph(project, locale, t('projectsTitle'))} />
 			<ProjectDetailClient next={next} position={position} project={project} />
 			<RouteArt kind="project" />
 		</>

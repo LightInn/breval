@@ -14,6 +14,7 @@ import RenderMdx from '@/components/Blog/RenderMdx'
 import SharedContent from '@/components/Global/shared-content'
 import Highlight from '@/components/Highlight'
 import { Link } from '@/i18n/navigation'
+import { serializeJsonLd } from '@/lib/json-ld'
 import { useRange } from '@/lib/motion'
 
 const ease = [0.2, 0.7, 0.2, 1]
@@ -138,7 +139,7 @@ export default function BlogPageClient({ similarArticles, jsonLd, blog }) {
 			<ProgressBar progress={progress} />
 			<script
 				dangerouslySetInnerHTML={{
-					__html: JSON.stringify(jsonLd),
+					__html: serializeJsonLd(jsonLd),
 				}}
 				type="application/ld+json"
 			/>

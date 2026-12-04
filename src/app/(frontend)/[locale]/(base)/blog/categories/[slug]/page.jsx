@@ -2,15 +2,12 @@ import RouteArt from '@/components/Global/route-art'
 export const instant = false
 
 import { ArrowLeft } from 'lucide-react'
+import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { localizedAlternates } from '@/i18n/metadata'
+import { pageMetadata } from '@/i18n/metadata'
+import { tagSlug } from '@/lib/tag-slug'
 
-const pattern1 = /\s+/g
-const pattern2 = /[^\w-]+/g
-const pattern3 = /--+/g
-const pattern4 = /^-+/
-const pattern5 = /-+$/
-const pattern6 = /-/g
+const HYPHENS = /-/g
 
 import ArticleIndex from '@/components/Blog/ArticleIndex'
 import Categories from '@/components/Blog/Categories'
@@ -18,25 +15,25 @@ import LocalizedText from '@/components/Global/localized-text'
 import { Link } from '@/i18n/navigation'
 import getAllBlogs, { withoutContent } from '@/services/blog.services'
 
-const slugify = text => {
-	return text
-		.toString()
-		.toLowerCase()
-		.replace(pattern1, '-') // Remplace les espaces par des tirets
-		.replace(pattern2, '') // Retire les caractères non-alphanumériques
-		.replace(pattern3, '-') // Remplace plusieurs tirets par un seul tiret
-		.replace(pattern4, '') // Retire les tirets en début de chaîne
-		.replace(pattern5, '') // Retire les tirets en fin de chaîne
+/** Tag slugs that have at least one published article, in this locale. */
+function categorySlugs(blogs) {
+	return new Set(blogs.flatMap(blog => blog.tags.map(tagSlug)))
 }
+
 export async function generateMetadata(props) {
-	const params = await props.params
-	const t = await getTranslations({ locale: params.locale, namespace: 'ui' })
-	const category = params.slug === 'all' ? 'web development' : params.slug.replace(pattern6, ' ')
-	return {
-		description: t('categoryDescription', { category }),
-		title: `${category.charAt(0).toUpperCase() + category.slice(1)} ${params.locale === 'fr' ? '— Catégorie' : 'Category'}`,
-		alternates: localizedAlternates(`/blog/categories/${params.slug}`, params.locale),
-	}
+	const { slug, locale } = await props.params
+	const t = await getTranslations({ locale, namespace: 'ui' })
+	const common = await getTranslations({ locale, namespace: 'common' })
+	const everything = slug === 'all'
+	if (!(everything || categorySlugs(await getAllBlogs(locale)).has(slug))) notFound()
+	const category = slug.replace(HYPHENS, ' ')
+	// "All articles" is the blog index under another address: point crawlers at the original.
+	return pageMetadata({
+		pathname: everything ? '/blog' : `/blog/categories/${slug}`,
+		locale,
+		title: everything ? common('allArticles') : `#${slug}`,
+		description: everything ? common('metadataBlogDescription') : t('categoryDescription', { category }),
+	})
 }
 
 function CategoryTitle({ slug }) {
@@ -82,15 +79,11 @@ const CategoryPage = async props => {
 	const params = await props.params
 	const allBlogs = await getAllBlogs(params.locale)
 	const t = await getTranslations({ locale: params.locale, namespace: 'common' })
-	const allCategories = new Set(['all'])
-	for (const blog of allBlogs) {
-		for (const tag of blog.tags) {
-			allCategories.add(slugify(tag))
-		}
-	}
-	const sortedCategories = Array.from(allCategories).sort()
+	const known = categorySlugs(allBlogs)
+	if (!(params.slug === 'all' || known.has(params.slug))) notFound()
+	const sortedCategories = ['all', ...known].sort()
 	const blogs = withoutContent(
-		allBlogs.filter(blog => params.slug === 'all' || blog.tags.some(tag => slugify(tag) === params.slug))
+		allBlogs.filter(blog => params.slug === 'all' || blog.tags.some(tag => tagSlug(tag) === params.slug))
 	)
 	const label = params.slug === 'all' ? t('allArticles') : params.slug
 	return (

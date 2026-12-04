@@ -1,15 +1,23 @@
-import { Suspense } from 'react'
+import JsonLd from '@/components/Global/json-ld'
 import RouteArt from '@/components/Global/route-art'
 import HomeContent from '@/components/Home/home-content'
-import { sectionMetadata } from '@/i18n/metadata'
-export default function Home(props) {
+import { SITE_NAME, sectionMetadata } from '@/i18n/metadata'
+import { absoluteUrl, PERSON } from '@/lib/json-ld'
+
+export default async function Home(props) {
+	const { locale } = await props.params
+	const site = {
+		'@type': 'WebSite',
+		'@id': `${absoluteUrl('/')}#website`,
+		name: SITE_NAME,
+		url: absoluteUrl(`/${locale}`),
+		inLanguage: locale,
+		publisher: { '@id': PERSON['@id'] },
+	}
 	return (
 		<>
-			{
-				<Suspense fallback={<main className="min-h-screen bg-background" aria-busy="true" />}>
-					<HomeContent {...props} />
-				</Suspense>
-			}
+			<JsonLd graph={[site, PERSON]} />
+			<HomeContent {...props} />
 			<RouteArt kind="terrain" />
 		</>
 	)
