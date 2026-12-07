@@ -70,9 +70,6 @@
 .pointer[data-holding="true"] .pointer__drop {
 	opacity: 0;
 }
-.pointer[data-pressed="true"] .pointer__fluid {
-	scale: 0.9;
-}
 
 /* ---------- Scroll effects ---------- */
 

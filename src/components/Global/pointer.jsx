@@ -136,11 +136,18 @@ export default function Pointer() {
 		const blob = { x: -200, y: -200, w: 22, h: 22, r: 11 }
 		const tail = drops.map(() => ({ x: -200, y: -200 }))
 		let target = null
+		let pressed = false
 		let lastMove = 0
 		let frame = 0
 
 		const tick = now => {
 			const goal = shapeFor(target?.isConnected ? target : null, cursor)
+			// Pressing squeezes the drop around its own centre (never the layer, which sits at the page origin).
+			if (pressed) {
+				goal.w *= 0.82
+				goal.h *= 0.82
+				goal.r *= 0.82
+			}
 			const ease = reduced ? 1 : 0.22
 			for (const key of ['x', 'y', 'w', 'h', 'r']) blob[key] = lerp(blob[key], goal[key], ease)
 			paintCore(core, blob)
@@ -163,10 +170,12 @@ export default function Pointer() {
 			node.dataset.visible = 'true'
 		}
 		const onDown = () => {
+			pressed = true
 			node.dataset.pressed = 'true'
 			if (!reduced) burst(node, cursor.x, cursor.y)
 		}
 		const onUp = () => {
+			pressed = false
 			node.dataset.pressed = 'false'
 		}
 		const onLeave = () => {
