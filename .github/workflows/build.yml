@@ -17,3 +17,8 @@ jobs:
         with:
           push: false
           tags: breval:latest
+          # Throwaway values: this job only checks that the image builds.
+          build-args: |
+            PAYLOAD_SECRET=ci-only-secret-with-at-least-32-characters
+            DATABASE_URL=file:./.data/payload.db
+            NEXT_PUBLIC_SITE_URL=http://localhost:3000

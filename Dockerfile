@@ -8,7 +8,12 @@ FROM base AS build
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
-RUN pnpm build
+# Pages are prerendered from the CMS, so the build needs the same variables as the running site.
+# They stay in this stage: nothing below copies them into the released image.
+ARG PAYLOAD_SECRET DATABASE_URL NEXT_PUBLIC_SITE_URL
+ARG S3_BUCKET S3_ENDPOINT S3_PUBLIC_ENDPOINT S3_ACCESS_KEY_ID S3_ACCESS_SECRET
+# A local SQLite file starts empty here; a real database is only migrated when the container starts.
+RUN case "$DATABASE_URL" in file:*) pnpm cms:migrate ;; esac && pnpm build
 RUN pnpm prune --prod
 
 FROM base AS release
