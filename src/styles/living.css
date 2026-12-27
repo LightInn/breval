@@ -221,23 +221,17 @@ body:has(.home) .wanderers__petals {
 
 /* ---------- Route curtain ---------- */
 
-/* Three stacked parts (dithered edge, solid, dithered edge) parked below the viewport. */
+/* A canvas of muxels over the whole viewport, shown only during a page change. */
 .route-curtain {
 	position: fixed;
-	inset: -96px 0 auto;
+	inset: 0;
 	z-index: 65;
+	width: 100%;
+	height: 100%;
 	pointer-events: none;
-	transform: translateY(calc(100vh + 96px));
-	will-change: transform;
 }
-.route-curtain b {
-	display: block;
-	height: 100vh;
-	background: hsl(var(--primary));
-}
-.route-curtain .dither-edge {
-	display: block;
-	background: hsl(var(--primary));
+.route-curtain[hidden] {
+	display: none;
 }
 @media (prefers-reduced-motion: reduce) {
 	.route-curtain {

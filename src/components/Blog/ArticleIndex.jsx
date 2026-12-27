@@ -49,7 +49,7 @@ function IndexRow({ article, index, heading: Heading }) {
 				</p>
 			</div>
 			<div className="blog-row__thumb">
-				<ArticleCover article={article} dither sizes="(max-width: 760px) 96px, 240px" />
+				<ArticleCover article={article} host=".blog-row" sizes="(max-width: 760px) 96px, 240px" />
 			</div>
 			<ArrowUpRight aria-hidden="true" className="blog-row__arrow" />
 		</motion.li>

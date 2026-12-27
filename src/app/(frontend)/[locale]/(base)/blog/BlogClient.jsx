@@ -99,7 +99,7 @@ function FeaturedCover({ article, tiltX, tiltY }) {
 	return (
 		<div className="blog-feature__stage" ref={ref}>
 			<motion.div className="blog-feature__media" style={{ scale, rotateX, rotateY: tiltY }}>
-				<ArticleCover animated article={article} preload sizes="(max-width: 960px) 100vw, 760px" veil />
+				<ArticleCover animated article={article} host=".blog-feature" preload sizes="(max-width: 960px) 100vw, 760px" />
 			</motion.div>
 		</div>
 	)

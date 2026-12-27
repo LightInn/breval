@@ -4,7 +4,7 @@ import { motion, useScroll } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import Image from 'next/image'
 import { useRef } from 'react'
-import { DitherVeil } from '@/components/Dither/dither-canvas'
+import { MuxelImage } from '@/components/Dither/muxel-image'
 import SakuraDiorama from '@/components/Dither/sakura-diorama'
 import { Link } from '@/i18n/navigation'
 import { useRange } from '@/lib/motion'
@@ -73,7 +73,7 @@ export default function Playground({ dict }) {
 										sizes="(max-width: 768px) 80vw, 360px"
 										src={experiment.image}
 									/>
-									<DitherVeil cell={5} />
+									<MuxelImage host=".play__card" />
 								</div>
 								<div className="play__caption">
 									<p className="eyebrow">

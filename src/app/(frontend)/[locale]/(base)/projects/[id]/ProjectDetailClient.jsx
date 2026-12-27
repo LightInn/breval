@@ -4,12 +4,11 @@ import { motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from 'lucide-react'
 import Image from 'next/image'
 import { useFormatter, useTranslations } from 'next-intl'
-import { useRef } from 'react'
 import Markdown from 'react-markdown'
-import { DitherImage } from '@/components/Dither/dither-canvas'
+import { MuxelImage } from '@/components/Dither/muxel-image'
 import ImageWithFallback from '@/components/Global/ImageWithFallback'
 import SharedContent from '@/components/Global/shared-content'
-import ProjectMedia, { useLoadedImageSource } from '@/components/projects/project-media'
+import ProjectMedia from '@/components/projects/project-media'
 import { Link } from '@/i18n/navigation'
 
 const HERO_ENTER = ['start 0.8', 'start 0.12']
@@ -288,14 +287,12 @@ function Shots({ images, title }) {
 }
 
 function NextThumb({ next }) {
-	const ref = useRef(null)
-	const source = useLoadedImageSource(ref)
 	return (
-		<div aria-hidden="true" className="pd__next-thumb" ref={ref}>
+		<div aria-hidden="true" className="pd__next-thumb">
 			<SharedContent id={next.id} kind="project" part="image">
 				<Image alt="" className="object-cover" fill sizes="(max-width: 900px) 80vw, 520px" src={next.image} />
 			</SharedContent>
-			{source ? <DitherImage src={source} /> : null}
+			<MuxelImage host=".pd__next" />
 		</div>
 	)
 }

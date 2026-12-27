@@ -5,7 +5,7 @@ import { ArrowUpRight } from 'lucide-react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useRef } from 'react'
-import { DitherVeil } from '@/components/Dither/dither-canvas'
+import { MuxelImage } from '@/components/Dither/muxel-image'
 import SakuraDiorama from '@/components/Dither/sakura-diorama'
 import { Link } from '@/i18n/navigation'
 import { useRange } from '@/lib/motion'
@@ -51,7 +51,7 @@ function Frame({ exhibit, title }) {
 			>
 				<Link aria-label={title} className="gallery__canvas" href={exhibit.href}>
 					<Image alt="" className="object-cover" fill sizes="(max-width: 900px) 90vw, 46vw" src={exhibit.image} />
-					<DitherVeil cell={5} duration={1400} />
+					<MuxelImage />
 				</Link>
 			</motion.div>
 		</div>

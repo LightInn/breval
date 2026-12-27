@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { usePrefersReducedMotion } from '@/lib/motion'
-import { DitherImage } from './dither-canvas'
+import { MuxelImage } from './muxel-image'
 
 const STILL = '/experiments/crow/crow.png'
 
@@ -38,7 +38,7 @@ export default function SakuraDiorama({ view = 'tree', className = '' }) {
 	return (
 		<div aria-hidden="true" className={`diorama ${className}`} data-view={view}>
 			{state.Scene ? <state.Scene reduced={reduced} view={view} /> : null}
-			{state.still ? <DitherImage className="diorama__still" src={STILL} /> : null}
+			{state.still ? <MuxelImage mono src={STILL} /> : null}
 		</div>
 	)
 }

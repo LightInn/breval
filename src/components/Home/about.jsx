@@ -4,7 +4,7 @@ import { motion, useScroll } from 'framer-motion'
 import { ArrowUpRight, FileDown, Github, Linkedin } from 'lucide-react'
 import Image from 'next/image'
 import { useRef } from 'react'
-import { DitherImage } from '@/components/Dither/dither-canvas'
+import { MuxelImage } from '@/components/Dither/muxel-image'
 import { useRange } from '@/lib/motion'
 
 const PORTRAIT = '/home/breval_long_wood.webp'
@@ -122,7 +122,7 @@ export default function About({ dict }) {
 							sizes="(max-width: 1024px) 80vw, 420px"
 							src={PORTRAIT}
 						/>
-						<DitherImage src={PORTRAIT} />
+						<MuxelImage mono />
 						<figcaption>
 							<span className="font-pixel">BRÉVAL LE FLOCH</span>
 							<span className="eyebrow">{copy.creativeDeveloperImage || 'Creative Developer'}</span>

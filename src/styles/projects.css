@@ -61,14 +61,6 @@
 .pm-frame img {
 	transition: transform 0.9s var(--ease-out);
 }
-.pm-twin {
-	position: absolute;
-	inset: 0;
-	opacity: 0;
-	pointer-events: none;
-	transition: opacity 0.45s var(--ease-out);
-}
-
 /* ---------- List ---------- */
 
 .pl__top {
@@ -301,9 +293,6 @@
 }
 
 @media (hover: hover) {
-	.pm-frame:hover .pm-twin[data-ready="true"] {
-		opacity: 1;
-	}
 	.pl__media:hover img {
 		transform: scale(1.04);
 	}
@@ -703,16 +692,6 @@
 	transform: rotate(-4deg) scale(0.92);
 	transition: transform 0.7s var(--ease-out);
 }
-.pd__next-thumb .dither-image {
-	position: absolute;
-	inset: 0;
-	opacity: 0;
-	transition: opacity 0.5s var(--ease-out);
-}
-.pd__next-thumb .dither-image[data-ready="true"] {
-	opacity: 1;
-}
-
 @media (hover: hover) {
 	.pd__back:hover {
 		color: hsl(var(--primary));
@@ -735,16 +714,9 @@
 	.pd__next:hover .pd__next-thumb {
 		transform: none;
 	}
-	.pd__next:hover .pd__next-thumb .dither-image[data-ready="true"] {
-		opacity: 0;
-	}
 }
 .pd__next:focus-within .pd__next-thumb {
 	transform: none;
-}
-.pd__next:focus-within .pd__next-thumb .dither-image[data-ready="true"],
-.pd__next:active .pd__next-thumb .dither-image[data-ready="true"] {
-	opacity: 0;
 }
 
 /* ---------- View transitions ---------- */
@@ -839,10 +811,8 @@
 		animation: none;
 	}
 	.pm-frame img,
-	.pm-twin,
 	.pd__next-thumb,
-	.pd__next-arrow,
-	.pd__next-thumb .dither-image {
+	.pd__next-arrow {
 		transition: none;
 	}
 	.pl__media:hover img,

@@ -78,26 +78,29 @@ function Bird() {
 		clone.position.sub(centre)
 		return clone
 	}, [scene, wings])
-	useDitherPass((uniforms, frame, delta) => {
-		uniforms.uGain.value = 1.1
-		// The crow is nearly black: the floor keeps its silhouette as a field of dots.
-		uniforms.uFloor.value = 0.42
-		uniforms.uTint.value = 0.25
-		const time = frame.clock.elapsedTime
-		// A few strong beats, then a glide on spread wings, and again.
-		const effort = THREE.MathUtils.smoothstep(Math.sin(time * 0.85), -0.35, 0.25)
-		wings.uPower.value = 0.12 + effort * 0.88
-		wings.uFlap.value += delta * (5 + effort * 13)
-		if (group.current) {
-			// The body answers the wings: it lifts on each downstroke, sinks while gliding, and banks slowly.
-			const beat = Math.sin(wings.uFlap.value - 1.2) * effort
-			group.current.position.y = beat * 0.45 - (1 - effort) * 0.5
-			group.current.rotation.z = Math.sin(time * 0.9) * 0.2
-			group.current.rotation.x = Math.sin(time * 0.6 + 1) * 0.12 - effort * 0.08
-			group.current.rotation.y = Math.sin(time * 0.38) * 0.42
-		}
-		return true
-	})
+	useDitherPass(
+		(uniforms, { frame, delta }) => {
+			uniforms.uGain.value = 1.1
+			// The crow is nearly black: the floor keeps its silhouette as a field of dots.
+			uniforms.uFloor.value = 0.42
+			uniforms.uTint.value = 0.25
+			const time = frame.clock.elapsedTime
+			// A few strong beats, then a glide on spread wings, and again.
+			const effort = THREE.MathUtils.smoothstep(Math.sin(time * 0.85), -0.35, 0.25)
+			wings.uPower.value = 0.12 + effort * 0.88
+			wings.uFlap.value += delta * (5 + effort * 13)
+			if (group.current) {
+				// The body answers the wings: it lifts on each downstroke, sinks while gliding, and banks slowly.
+				const beat = Math.sin(wings.uFlap.value - 1.2) * effort
+				group.current.position.y = beat * 0.45 - (1 - effort) * 0.5
+				group.current.rotation.z = Math.sin(time * 0.9) * 0.2
+				group.current.rotation.x = Math.sin(time * 0.6 + 1) * 0.12 - effort * 0.08
+				group.current.rotation.y = Math.sin(time * 0.38) * 0.42
+			}
+			return true
+		},
+		{ restless: true }
+	)
 	return (
 		<group ref={group}>
 			<group rotation={[0, HEADING, 0]}>
@@ -112,7 +115,7 @@ export default function CrowScene({ active = true }) {
 	return (
 		<Canvas
 			camera={{ position: [-5, 15, 17], fov: 30, near: 1, far: 200 }}
-			dpr={1}
+			dpr={[1, 2]}
 			frameloop={active ? 'always' : 'never'}
 			gl={{ antialias: false, alpha: true, powerPreference: 'low-power' }}
 			onCreated={({ camera }) => camera.lookAt(0, 0, 0)}

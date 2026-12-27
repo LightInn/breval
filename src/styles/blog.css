@@ -299,15 +299,6 @@
 	background: hsl(var(--card));
 	transition: transform 0.6s var(--ease-out);
 }
-.blog-row__thumb .dither-image {
-	position: absolute;
-	inset: 0;
-	opacity: 0;
-	transition: opacity 0.5s var(--ease-out);
-}
-.blog-row__thumb .dither-image[data-ready="true"] {
-	opacity: 1;
-}
 .blog-row__arrow {
 	grid-area: arrow;
 	align-self: center;
@@ -324,9 +315,6 @@
 	}
 	.blog-row:hover .blog-row__thumb {
 		transform: perspective(800px) rotateY(-14deg) rotateX(6deg) scale(1.06);
-	}
-	.blog-row:hover .dither-image[data-ready="true"] {
-		opacity: 0;
 	}
 	.blog-row:hover .blog-row__arrow {
 		color: hsl(var(--primary));

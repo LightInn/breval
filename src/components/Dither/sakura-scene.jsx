@@ -19,11 +19,11 @@ const VIEWS = {
 
 function Tree({ view, reduced }) {
 	const group = useRef(null)
-	const pointer = useRef(0)
+	const motion = useRef({ time: 0, lean: 0 })
 	const { gl, camera } = useThree()
 	const { animations, scene } = useGLTF(MODEL)
 	const model = useMemo(() => SkeletonUtils.clone(scene), [scene])
-	const { actions } = useAnimations(animations, group)
+	const { actions, mixer } = useAnimations(animations, group)
 	const { target, turn, shift = 0, narrow, position, fov } = VIEWS[view]
 
 	useEffect(() => {
@@ -34,38 +34,46 @@ function Tree({ view, reduced }) {
 		actions.idle?.play()
 		actions.wind?.play()
 	}, [actions, reduced])
-	useEffect(() => {
-		const onPointer = event => {
-			pointer.current = (event.clientX / window.innerWidth) * 2 - 1
+	useDitherPass(
+		(uniforms, { delta, pace, pointer }) => {
+			const rect = gl.domElement.getBoundingClientRect()
+			const vh = window.innerHeight
+			if (rect.bottom < 0 || rect.top > vh) return false
+			uniforms.uGain.value = 0.95
+			uniforms.uFloor.value = 0.14
+			uniforms.uTint.value = 0.6
+			// The model turns as its frame travels up the viewport, and leans toward the pointer.
+			const m = motion.current
+			// Wind, sway and lean all follow the visitor's pace, so the tree comes to rest when they do.
+			m.time += Math.min(delta, 0.1) * pace
+			m.lean += (pointer[0] - m.lean) * (1 - Math.exp(-delta * 6)) * pace
+			mixer.timeScale = pace
+			const travel = clamp(1 - (rect.top + rect.height) / (vh + rect.height))
+			const sway = reduced ? 0 : Math.sin(m.time * 0.25) * 0.12
+			if (!group.current) return true
+			group.current.rotation.y = -0.5 + travel * turn + m.lean * 0.25 + sway
+			// Wide canvases place the model to one side; narrow ones step back so it never touches an edge.
+			const aspect = rect.width / rect.height
+			const wide = aspect > 1.25
+			const distance = wide || !narrow ? position[2] : narrow
+			if (camera.position.z !== distance) {
+				camera.position.z = distance
+				camera.lookAt(...target)
+			}
+			const halfWidth = Math.tan((fov * Math.PI) / 360) * distance * aspect
+			group.current.position.x = wide ? halfWidth * shift : 0
+			return true
+		},
+		{
+			reduced,
+			// Only a pointer over the tree itself moves it; reading beside it does not.
+			touches: (x, y) => {
+				const rect = gl.domElement.getBoundingClientRect()
+				const left = rect.width / rect.height > 1.25 ? rect.left + rect.width * shift : rect.left
+				return x > left && x < rect.right && y > rect.top && y < rect.bottom
+			},
 		}
-		window.addEventListener('pointermove', onPointer, { passive: true })
-		return () => window.removeEventListener('pointermove', onPointer)
-	}, [])
-
-	useDitherPass((uniforms, frame) => {
-		const rect = gl.domElement.getBoundingClientRect()
-		const vh = window.innerHeight
-		if (rect.bottom < 0 || rect.top > vh) return false
-		uniforms.uGain.value = 0.95
-		uniforms.uFloor.value = 0.14
-		uniforms.uTint.value = 0.6
-		// The model turns as its frame travels up the viewport, and leans toward the pointer.
-		const travel = clamp(1 - (rect.top + rect.height) / (vh + rect.height))
-		const sway = reduced ? 0 : Math.sin(frame.clock.elapsedTime * 0.25) * 0.12
-		if (!group.current) return true
-		group.current.rotation.y = -0.5 + travel * turn + pointer.current * 0.25 + sway
-		// Wide canvases place the model to one side; narrow ones step back so it never touches an edge.
-		const aspect = rect.width / rect.height
-		const wide = aspect > 1.25
-		const distance = wide || !narrow ? position[2] : narrow
-		if (camera.position.z !== distance) {
-			camera.position.z = distance
-			camera.lookAt(...target)
-		}
-		const halfWidth = Math.tan((fov * Math.PI) / 360) * distance * aspect
-		group.current.position.x = wide ? halfWidth * shift : 0
-		return true
-	})
+	)
 
 	return (
 		<group ref={group}>
@@ -80,7 +88,7 @@ export default function SakuraScene({ view = 'tree', reduced = false }) {
 	return (
 		<Canvas
 			camera={{ position, fov, near: 1, far: 800 }}
-			dpr={1}
+			dpr={[1, 2]}
 			frameloop={reduced ? 'demand' : 'always'}
 			gl={{ antialias: false, alpha: true, powerPreference: 'high-performance' }}
 		>

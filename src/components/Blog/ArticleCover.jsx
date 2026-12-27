@@ -2,14 +2,14 @@
 
 import Image from 'next/image'
 import { useEffect, useRef } from 'react'
-import { DitherImage, DitherVeil } from '@/components/Dither/dither-canvas'
+import { MuxelImage } from '@/components/Dither/muxel-image'
 import SharedContent from '@/components/Global/shared-content'
-import { bayer, readToken, tokenToRgb } from '@/lib/dither'
+import { readToken, tokenToRgb } from '@/lib/dither'
 import { usePrefersReducedMotion } from '@/lib/motion'
+import { createField, fitCanvas, runMuxels } from '@/lib/muxel'
 import { hashString } from './blog-utils'
 
 const TAU = Math.PI * 2
-const byte = rgb => rgb.map(value => Math.round(value * 255))
 
 /** Deterministic pseudo-random stream (mulberry32). */
 function stream(seed) {
@@ -48,42 +48,32 @@ function coverTones(recipe, u, v, time) {
 	}
 }
 
-function paintCover(canvas, recipe, colors, cell, time) {
-	const cols = Math.max(1, Math.ceil(canvas.clientWidth / cell))
-	const rows = Math.max(1, Math.ceil(canvas.clientHeight / cell))
-	if (canvas.width !== cols) canvas.width = cols
-	if (canvas.height !== rows) canvas.height = rows
-	const context = canvas.getContext('2d')
-	const image = context.createImageData(cols, rows)
-	const aspect = cols / rows
-	for (let y = 0; y < rows; y++) {
-		for (let x = 0; x < cols; x++) {
+/** The cover at a given time, as one tone and one ink per cell. */
+function coverField(box, recipe, colors, time) {
+	const field = createField(box)
+	const { width, height, cell } = box
+	const aspect = width / height
+	for (let y = 0; y < field.rows; y++) {
+		for (let x = 0; x < field.cols; x++) {
+			const [across, down] = [((x + 0.5) * cell) / width, ((y + 0.5) * cell) / height]
 			// Keep circles round whatever the box: the short side spans 0–1, the long one is centred.
-			const u = aspect >= 1 ? 0.5 + (x / cols - 0.5) * aspect : x / cols
-			const v = aspect >= 1 ? y / rows : 0.5 + (y / rows - 0.5) / aspect
+			const u = aspect >= 1 ? 0.5 + (across - 0.5) * aspect : across
+			const v = aspect >= 1 ? down : 0.5 + (down - 0.5) / aspect
 			const tones = coverTones(recipe, u, v, time)
-			const threshold = bayer(x, y)
-			const index = (y * cols + x) * 4
-			const tint = pickTint(tones, threshold, colors)
-			image.data[index] = tint[0]
-			image.data[index + 1] = tint[1]
-			image.data[index + 2] = tint[2]
-			image.data[index + 3] = 255
+			const at = (y * field.cols + x) * 4
+			field.data[at] = Math.min(1, Math.max(tones.ink, tones.ring))
+			field.data.set(tones.ring > tones.ink ? colors.second : colors.ink, at + 1)
 		}
 	}
-	context.putImageData(image, 0, 0)
-}
-
-function pickTint(tones, threshold, colors) {
-	if (tones.ring > threshold) return colors.second
-	return tones.ink > threshold ? colors.ink : colors.paper
+	return field
 }
 
 /**
  * A cover drawn for articles that have no picture: an ordered-dither composition derived
- * from the slug, so every article keeps its own, stable image. Decorative.
+ * from the slug, so every article keeps its own, stable image. It rests as muxels and turns back
+ * into dither, moving if `animated`, while the pointer is over the closest `host`. Decorative.
  */
-export function GeneratedCover({ seed, animated = false, cell = 4 }) {
+export function GeneratedCover({ seed, host, animated = false, cell = 4 }) {
 	const ref = useRef(null)
 	const reduced = usePrefersReducedMotion()
 	useEffect(() => {
@@ -91,46 +81,34 @@ export function GeneratedCover({ seed, animated = false, cell = 4 }) {
 		if (!canvas) return
 		const recipe = coverRecipe(seed)
 		const colors = {
-			ink: byte(tokenToRgb(readToken('--primary', canvas))),
-			second: byte(tokenToRgb(readToken('--ink-2', canvas), [0.58, 0.77, 0.99])),
-			paper: byte(tokenToRgb(readToken('--background', canvas), [0.04, 0.04, 0.05])),
+			ink: tokenToRgb(readToken('--primary', canvas)),
+			second: tokenToRgb(readToken('--ink-2', canvas), [0.58, 0.77, 0.99]),
 		}
-		let frame = 0
-		let visible = false
-		let last = 0
-		const draw = time => paintCover(canvas, recipe, colors, cell, time)
-		draw(0)
-		const resize = new ResizeObserver(() => draw(0))
-		resize.observe(canvas)
-		if (!animated || reduced) return () => resize.disconnect()
-		const step = now => {
-			frame = visible ? requestAnimationFrame(step) : 0
-			if (now - last < 66) return
-			last = now
-			draw(now / 2600)
-		}
-		const watcher = new IntersectionObserver(([entry]) => {
-			visible = entry.isIntersecting
-			if (visible && !frame) frame = requestAnimationFrame(step)
+		const paper = `hsl(${readToken('--background', canvas)})`
+		let stop = null
+		// The observer reports the first size too, so this is also what draws the cover initially.
+		const resize = new ResizeObserver(() => {
+			stop?.()
+			if (!(canvas.clientWidth && canvas.clientHeight)) return
+			const box = fitCanvas(canvas, cell)
+			const read = time => coverField(box, recipe, colors, time / 1.6)
+			const owner = (host && canvas.closest(host)) || canvas.parentElement
+			stop = runMuxels(canvas, { read, paper, host: owner, living: animated, still: reduced })
 		})
-		watcher.observe(canvas)
+		resize.observe(canvas)
 		return () => {
 			resize.disconnect()
-			watcher.disconnect()
-			cancelAnimationFrame(frame)
+			stop?.()
 		}
-	}, [seed, animated, cell, reduced])
+	}, [seed, host, animated, cell, reduced])
 	return <canvas aria-hidden="true" className="dither-canvas" ref={ref} tabIndex={-1} />
 }
-
-/** Same-origin, downscaled copy of a picture, so the dither canvas can always read its pixels. */
-const ditherSource = src => `/_next/image?url=${encodeURIComponent(src)}&w=640&q=75`
 
 /**
  * Cover of an article, to drop in a positioned box: the real picture when there is one,
  * the generated composition otherwise. Carries the shared element used between list and article.
  */
-export default function ArticleCover({ article, sizes, preload = false, animated = false, dither = false, veil }) {
+export default function ArticleCover({ article, sizes, preload = false, animated = false, host }) {
 	const hasPicture = Boolean(article.image)
 	return (
 		<>
@@ -146,12 +124,11 @@ export default function ArticleCover({ article, sizes, preload = false, animated
 					/>
 				) : (
 					<div className="blog-cover__generated">
-						<GeneratedCover animated={animated} seed={article.url || article.title} />
+						<GeneratedCover animated={animated} host={host} seed={article.url || article.title} />
 					</div>
 				)}
 			</SharedContent>
-			{hasPicture && dither ? <DitherImage src={ditherSource(article.image)} /> : null}
-			{veil ? <DitherVeil /> : null}
+			{hasPicture ? <MuxelImage host={host} /> : null}
 		</>
 	)
 }

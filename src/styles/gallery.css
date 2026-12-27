@@ -30,6 +30,15 @@
 .gallery__intro .display {
 	font-size: clamp(44px, 7vw, 116px);
 }
+/* The accent crosses the tree: a dark halo clears the squares right behind its letters. */
+.gallery__intro .font-pixel {
+	text-shadow:
+		0 0 5px hsl(var(--background)),
+		0 0 5px hsl(var(--background)),
+		0 0 10px hsl(var(--background)),
+		0 0 10px hsl(var(--background)),
+		0 0 18px hsl(var(--background));
+}
 .gallery__lede {
 	max-width: 28em;
 	margin: 0;

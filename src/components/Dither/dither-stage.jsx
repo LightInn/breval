@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js'
 import { BRAND_PATH, BRAND_VIEWBOX } from '@/components/Global/brand-path'
-import { useDitherPass } from './dither-pass'
+import { BACKDROP, useDitherPass } from './dither-pass'
 
 const PETALS = 60
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
@@ -82,18 +82,19 @@ function driftPetals(mesh, seeds, dummy, time, scroll) {
 }
 
 /** Gain, fog, horizon and wipe for the current scroll position. */
-function setAtmosphere(u, view, { settle, t, time }) {
+function setAtmosphere(u, view, { wide, settle, t, air }) {
 	const contact = document.getElementById('contact')
 	// The horizon is anchored to the bottom edge of the contact section and scrolls with it.
 	const edge = contact ? contact.getBoundingClientRect().bottom / view.vh : 9
 	const closing = 1 - smooth(1, 1.45, edge)
 	// After the intro, the paper stays until the next (opaque) section has covered the viewport.
 	const held = view.scroll < view.span + view.vh + 2 ? 1 : 0
-	u.uTime.value = time
+	u.uTime.value = air * 1.8
 	u.uArcY.value = clamp(1 - edge, -0.6, 1.2)
 	u.uArc.value = view.inIntro ? 0 : closing
 	u.uGain.value = view.inIntro ? lerp(1, 0.09, settle) : 0.4
-	u.uFog.value = view.inIntro ? lerp(0.12, 0.05, settle) : 0.22 - closing * 0.1
+	u.uFog.value = view.inIntro ? lerp(0.42, 0.08, settle) : 0.22 - closing * 0.1
+	u.uAside.value = view.inIntro && wide ? 1 - settle : 0
 	u.uWipe.value = view.inIntro ? smooth(0.82, 0.995, t) : held
 }
 
@@ -101,7 +102,7 @@ function Composition({ reduced }) {
 	const { gl, size } = useThree()
 	const mark = useRef(null)
 	const petals = useRef(null)
-	const state = useRef({ t: 0, pointer: [0, 0], tokens: null, cleared: false })
+	const state = useRef({ t: 0, time: 0, air: 0, lean: [0, 0], cleared: false })
 	const geometry = useMemo(buildMark, [])
 	const seeds = useMemo(
 		() =>
@@ -118,39 +119,47 @@ function Composition({ reduced }) {
 	)
 	const dummy = useMemo(() => new THREE.Object3D(), [])
 
-	useEffect(() => {
-		const onPointer = event => {
-			state.current.pointer = [
-				(event.clientX / window.innerWidth) * 2 - 1,
-				(event.clientY / window.innerHeight) * 2 - 1,
-			]
-		}
-		window.addEventListener('pointermove', onPointer, { passive: true })
-		return () => window.removeEventListener('pointermove', onPointer)
-	}, [])
 	useEffect(() => () => geometry.dispose(), [geometry])
 
-	useDitherPass((uniforms, frame, delta) => {
-		const s = state.current
-		const time = reduced ? 0 : frame.clock.elapsedTime
-		const view = readScroll(reduced)
-		s.t = reduced ? 0 : lerp(s.t, view.progress, 1 - Math.exp(-delta * 7))
-		if (!reduced && isCovered(view.vh)) {
-			if (!s.cleared) clearCanvas(gl)
-			s.cleared = true
-			return false
-		}
-		s.cleared = false
+	useDitherPass(
+		(uniforms, { delta, pace, pointer }) => {
+			const s = state.current
+			// The mark follows the visitor's pace: when they stop, it glides to a halt and settles as muxels.
+			// The petals and the haze behind it have their own time, so the page always stays alive.
+			s.time += Math.min(delta, 0.1) * pace
+			if (!reduced) s.air += Math.min(delta, 0.1)
+			const time = s.time
+			const follow = (1 - Math.exp(-delta * 6)) * pace
+			s.lean = s.lean.map((value, axis) => lerp(value, pointer[axis], follow))
+			const view = readScroll(reduced)
+			s.t = reduced ? 0 : lerp(s.t, view.progress, 1 - Math.exp(-delta * 7))
+			if (!reduced && isCovered(view.vh)) {
+				if (!s.cleared) clearCanvas(gl)
+				s.cleared = true
+				return false
+			}
+			s.cleared = false
 
-		const settle = smooth(0.06, 0.34, s.t)
-		if (mark.current) {
-			mark.current.visible = view.inIntro || reduced
-			poseMark(mark.current, { wide: size.width / size.height > 1.05, settle, t: s.t, time, pointer: s.pointer })
+			const settle = smooth(0.06, 0.34, s.t)
+			const wide = size.width / size.height > 1.05
+			if (mark.current) {
+				mark.current.visible = view.inIntro || reduced
+				poseMark(mark.current, { wide, settle, t: s.t, time, pointer: s.lean })
+			}
+			if (petals.current) driftPetals(petals.current, seeds, dummy, s.air, view.scroll)
+			setAtmosphere(uniforms, view, { wide, settle, t: s.t, air: s.air })
+			return true
+		},
+		{
+			reduced,
+			backdrop: true,
+			// Only a pointer on the mark's side of the hero moves it; reading the text does not.
+			touches: (x, y) => {
+				const view = readScroll(reduced)
+				return view.progress < 0.1 && x > window.innerWidth * 0.5 && y > view.vh * 0.12 && y < view.vh * 0.76
+			},
 		}
-		if (petals.current) driftPetals(petals.current, seeds, dummy, time, view.scroll)
-		setAtmosphere(uniforms, view, { settle, t: s.t, time })
-		return true
-	})
+	)
 
 	return (
 		<>
@@ -160,7 +169,7 @@ function Composition({ reduced }) {
 			<mesh geometry={geometry} ref={mark}>
 				<meshStandardMaterial color="#ffffff" flatShading metalness={0.15} roughness={0.5} side={THREE.DoubleSide} />
 			</mesh>
-			<instancedMesh args={[undefined, undefined, PETALS]} frustumCulled={false} ref={petals}>
+			<instancedMesh args={[undefined, undefined, PETALS]} frustumCulled={false} layers={BACKDROP} ref={petals}>
 				<circleGeometry args={[0.07, 5]} />
 				<meshBasicMaterial color="#8c8c8c" side={THREE.DoubleSide} />
 			</instancedMesh>
@@ -174,7 +183,7 @@ export default function DitherStage({ reduced = false }) {
 		<div aria-hidden="true" className="dither-stage" data-reduced={reduced}>
 			<Canvas
 				camera={{ position: [0, 0, 9], fov: 35 }}
-				dpr={1}
+				dpr={[1, 2]}
 				frameloop={reduced ? 'demand' : 'always'}
 				gl={{ antialias: false, alpha: true, powerPreference: 'high-performance' }}
 			>

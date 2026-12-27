@@ -4,7 +4,7 @@ import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'fram
 import { ArrowUpRight, Github } from 'lucide-react'
 import Image from 'next/image'
 import { useMemo, useRef } from 'react'
-import { DitherVeil } from '@/components/Dither/dither-canvas'
+import { MuxelImage } from '@/components/Dither/muxel-image'
 import SharedContent from '@/components/Global/shared-content'
 import { Link } from '@/i18n/navigation'
 import { useRange } from '@/lib/motion'
@@ -47,7 +47,7 @@ function ProjectMedia({ project }) {
 						/>
 					</SharedContent>
 				</Link>
-				<DitherVeil />
+				<MuxelImage />
 			</motion.div>
 		</div>
 	)
