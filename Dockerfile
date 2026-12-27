@@ -28,4 +28,5 @@ COPY --from=build --chown=node:node /app/package.json /app/tsconfig.json /app/ne
 RUN mkdir -p .data/media && chown -R node:node .data
 USER node
 EXPOSE 3000
-CMD ["sh", "-c", "pnpm cms:migrate && pnpm start"]
+# Without pnpm: it would try to write a lockfile in /app, which the node user cannot do.
+CMD ["sh", "-c", "node node_modules/payload/bin.js migrate && exec node node_modules/next/dist/bin/next start"]
