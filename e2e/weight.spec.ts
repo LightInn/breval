@@ -51,19 +51,19 @@ test.beforeAll(async ({ playwright }) => {
 })
 
 async function measure(page: Page, url: string) {
-	const files: { kind: string; name: string; size: number }[] = []
 	const pending: Promise<void>[] = []
-	// Intercepting requests turns the browser cache off, so a preloaded file may be fetched twice.
-	const counted = new Set<string>()
+	// By URL, each counted once: intercepting requests turns the browser cache off, so a preloaded
+	// file may be fetched twice, and an aborted or empty answer may come first.
+	const byUrl = new Map<string, { kind: string; name: string; size: number }>()
 	page.on('requestfinished', request => {
 		const { pathname, hostname } = new URL(request.url())
 		const kind = /\.(glb|gltf|hdr|exr)$/.test(pathname) ? '3d' : KINDS[request.resourceType()]
-		if (!kind || hostname !== '127.0.0.1' || counted.has(request.url())) return
-		counted.add(request.url())
+		if (!kind || hostname !== '127.0.0.1') return
 		pending.push(
-			request
-				.sizes()
-				.then(({ responseBodySize }) => void files.push({ kind, name: pathname, size: responseBodySize / 1024 }))
+			request.sizes().then(({ responseBodySize }) => {
+				const size = Math.max(responseBodySize / 1024, byUrl.get(request.url())?.size ?? 0)
+				byUrl.set(request.url(), { kind, name: pathname, size })
+			})
 		)
 	})
 	// Analytics and other hosts are not ours to optimise, and would make the figures move.
@@ -85,6 +85,7 @@ async function measure(page: Page, url: string) {
 		await page.waitForTimeout(1500)
 	}
 	await Promise.all(pending)
+	const files = [...byUrl.values()]
 	const weight: Weight = {}
 	for (const { kind, size } of files) weight[kind] = (weight[kind] ?? 0) + size
 	for (const kind of Object.keys(weight).sort()) {
