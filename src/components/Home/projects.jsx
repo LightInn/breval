@@ -1,9 +1,11 @@
 'use client'
 
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion'
-import { ArrowUpRight, Github } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
+import { useMotionValue, useScroll, useSpring, useTransform } from 'motion/react'
+import * as m from 'motion/react-m'
 import Image from 'next/image'
 import { useMemo, useRef } from 'react'
+import { LuGithub } from 'react-icons/lu'
 import { MuxelImage } from '@/components/Dither/muxel-image'
 import SharedContent from '@/components/Global/shared-content'
 import { Link } from '@/i18n/navigation'
@@ -30,7 +32,7 @@ function ProjectMedia({ project }) {
 	}
 	return (
 		<div className="work__stage" ref={ref}>
-			<motion.div
+			<m.div
 				className="work__media"
 				onPointerLeave={onLeave}
 				onPointerMove={onMove}
@@ -48,7 +50,7 @@ function ProjectMedia({ project }) {
 					</SharedContent>
 				</Link>
 				<MuxelImage />
-			</motion.div>
+			</m.div>
 		</div>
 	)
 }
@@ -86,7 +88,7 @@ function ProjectRow({ project, index, dict }) {
 					)}
 					{isLink(project.github) && (
 						<a className="a-link" href={project.github} rel="noreferrer noopener" target="_blank">
-							<Github aria-hidden="true" className="h-4 w-4" />
+							<LuGithub aria-hidden="true" className="h-4 w-4" />
 							{copy.viewCode || 'View Code'}
 						</a>
 					)}
@@ -123,7 +125,7 @@ export default function Projects({ dict, projects: sourceProjects = [] }) {
 
 				<div className="work__body">
 					<div aria-hidden="true" className="work__rail">
-						<motion.span style={{ scaleY: rail }} />
+						<m.span style={{ scaleY: rail }} />
 					</div>
 					{projects.length > 0 ? (
 						<ol className="work__list">

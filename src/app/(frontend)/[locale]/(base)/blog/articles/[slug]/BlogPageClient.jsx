@@ -1,7 +1,8 @@
 'use client'
 
-import { motion, useScroll } from 'framer-motion'
 import { ArrowLeft } from 'lucide-react'
+import { useScroll } from 'motion/react'
+import * as m from 'motion/react-m'
 import { useTranslations } from 'next-intl'
 import { useMemo, useRef, ViewTransition } from 'react'
 import ArticleCover from '@/components/Blog/ArticleCover'
@@ -45,7 +46,7 @@ function PostHeader({ blog, tags }) {
 		<header className="post-head">
 			<Breadcrumb title={blog.title} />
 			{tags.length > 0 && (
-				<motion.ul animate="show" className="post-tags" custom={0} initial="hidden" variants={rise}>
+				<m.ul animate="show" className="post-tags" custom={0} initial="hidden" variants={rise}>
 					{tags.map(tag => (
 						<li key={tag}>
 							<Link className="blog-pill" href={tagHref(tag)}>
@@ -53,7 +54,7 @@ function PostHeader({ blog, tags }) {
 							</Link>
 						</li>
 					))}
-				</motion.ul>
+				</m.ul>
 			)}
 			<SharedContent id={blog.id} kind="article" part="title">
 				<h1 className="post-title">{blog.title}</h1>
@@ -63,9 +64,9 @@ function PostHeader({ blog, tags }) {
 					<p className="post-lede">{blog.describe}</p>
 				</SharedContent>
 			) : null}
-			<motion.div animate="show" className="post-head__meta" custom={1} initial="hidden" variants={rise}>
+			<m.div animate="show" className="post-head__meta" custom={1} initial="hidden" variants={rise}>
 				<BlogDetails blog={blog} />
-			</motion.div>
+			</m.div>
 		</header>
 	)
 }
@@ -78,9 +79,9 @@ function PostCover({ blog }) {
 	const rotateX = useRange(scrollYProgress, [0, 1], [12, 0])
 	return (
 		<div className="post-cover" ref={ref}>
-			<motion.div className="post-cover__media" style={{ scale, rotateX }}>
+			<m.div className="post-cover__media" style={{ scale, rotateX }}>
 				<ArticleCover animated article={blog} preload sizes="(max-width: 1320px) 100vw, 1208px" />
-			</motion.div>
+			</m.div>
 		</div>
 	)
 }

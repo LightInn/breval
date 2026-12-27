@@ -1,7 +1,8 @@
 'use client'
 
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
+import { useMotionValue, useScroll, useSpring, useTransform } from 'motion/react'
+import * as m from 'motion/react-m'
 import { useTranslations } from 'next-intl'
 import { useMemo, useRef, useState, ViewTransition } from 'react'
 import ArticleCover from '@/components/Blog/ArticleCover'
@@ -43,17 +44,17 @@ function BlogHeader({ categories, selected, onSelect }) {
 	const accent = words.pop()
 	return (
 		<header className="blog-head">
-			<motion.p animate="show" className="eyebrow" custom={0} initial="hidden" variants={rise}>
+			<m.p animate="show" className="eyebrow" custom={0} initial="hidden" variants={rise}>
 				<span className="text-primary">●</span> brev.al / blog
-			</motion.p>
-			<motion.h1 animate="show" className="display" custom={1} initial="hidden" variants={rise}>
+			</m.p>
+			<m.h1 animate="show" className="display" custom={1} initial="hidden" variants={rise}>
 				{words.join(' ')} <span className="font-pixel text-primary">{accent}</span>
-			</motion.h1>
-			<motion.p animate="show" className="blog-head__lede" custom={2} initial="hidden" variants={rise}>
+			</m.h1>
+			<m.p animate="show" className="blog-head__lede" custom={2} initial="hidden" variants={rise}>
 				{t('blogDescription')}
-			</motion.p>
+			</m.p>
 			{categories.length > 1 && (
-				<motion.ul animate="show" className="blog-filters" custom={3} initial="hidden" variants={rise}>
+				<m.ul animate="show" className="blog-filters" custom={3} initial="hidden" variants={rise}>
 					{categories.map(category => (
 						<li key={category.id}>
 							<button
@@ -67,7 +68,7 @@ function BlogHeader({ categories, selected, onSelect }) {
 							</button>
 						</li>
 					))}
-				</motion.ul>
+				</m.ul>
 			)}
 		</header>
 	)
@@ -98,9 +99,9 @@ function FeaturedCover({ article, tiltX, tiltY }) {
 	const rotateX = useTransform([lean, tiltX], ([a, b]) => a + b)
 	return (
 		<div className="blog-feature__stage" ref={ref}>
-			<motion.div className="blog-feature__media" style={{ scale, rotateX, rotateY: tiltY }}>
+			<m.div className="blog-feature__media" style={{ scale, rotateX, rotateY: tiltY }}>
 				<ArticleCover animated article={article} host=".blog-feature" preload sizes="(max-width: 960px) 100vw, 760px" />
-			</motion.div>
+			</m.div>
 		</div>
 	)
 }
@@ -109,7 +110,7 @@ function Featured({ article }) {
 	const t = useTranslations('common')
 	const { tiltX, tiltY, handlers } = useTilt()
 	return (
-		<motion.article animate="show" className="blog-feature" custom={3} initial="hidden" variants={rise} {...handlers}>
+		<m.article animate="show" className="blog-feature" custom={3} initial="hidden" variants={rise} {...handlers}>
 			<div className="blog-feature__copy">
 				<p className="eyebrow blog-feature__meta">
 					<span className="blog-badge">{t('featured')}</span>
@@ -139,7 +140,7 @@ function Featured({ article }) {
 				</Link>
 			</div>
 			<FeaturedCover article={article} tiltX={tiltX} tiltY={tiltY} />
-		</motion.article>
+		</m.article>
 	)
 }
 

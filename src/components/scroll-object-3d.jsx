@@ -2,7 +2,7 @@
 
 import { Environment } from '@react-three/drei'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { useScroll } from 'framer-motion'
+import { useScroll } from 'motion/react'
 import { useTheme } from 'next-themes'
 import { useEffect, useRef, useState } from 'react'
 import { Crow } from './projects/Crow_tree'

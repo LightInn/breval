@@ -1,10 +1,10 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 import { cn } from '@/utils'
 export const BackgroundLines = ({ svgOptions, className, children }) => {
 	return (
-		<div className={cn('h-[20rem] w-full bg-white dark:bg-black md:h-screen', className)}>
+		<div className={cn('h-80 w-full bg-white dark:bg-black md:h-screen', className)}>
 			<SVG svgOptions={svgOptions} />
 			{children}
 		</div>

@@ -37,7 +37,7 @@ export default function LocaleSwitcher() {
 					aria-pressed={language === locale}
 					aria-label={language === 'fr' ? 'Français' : 'English'}
 					onClick={() => switchTo(language)}
-					className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${language === locale ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+					className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${language === locale ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
 				>
 					{language.toUpperCase()}
 				</button>

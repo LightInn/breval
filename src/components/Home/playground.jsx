@@ -1,7 +1,8 @@
 'use client'
 
-import { motion, useScroll } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
+import { useScroll } from 'motion/react'
+import * as m from 'motion/react-m'
 import Image from 'next/image'
 import { useRef } from 'react'
 import { MuxelImage } from '@/components/Dither/muxel-image'
@@ -63,7 +64,7 @@ export default function Playground({ dict }) {
 				</div>
 				<ul className="play__wall">
 					{experiments.map((experiment, index) => (
-						<motion.li className="play__card" key={experiment.id} style={{ y: drift[index], rotate: tilt[index] }}>
+						<m.li className="play__card" key={experiment.id} style={{ y: drift[index], rotate: tilt[index] }}>
 							<Link href={experiment.href}>
 								<div className="play__media">
 									<Image
@@ -84,7 +85,7 @@ export default function Playground({ dict }) {
 									<p>{ui[`${experiment.id}Description`]}</p>
 								</div>
 							</Link>
-						</motion.li>
+						</m.li>
 					))}
 				</ul>
 			</div>

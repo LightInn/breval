@@ -1,7 +1,7 @@
 'use client'
 
-import { motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
+import * as m from 'motion/react-m'
 import { useTranslations } from 'next-intl'
 import SharedContent from '@/components/Global/shared-content'
 import { Link } from '@/i18n/navigation'
@@ -17,7 +17,7 @@ function IndexRow({ article, index, heading: Heading }) {
 	const t = useTranslations('common')
 	const tags = articleTags(article.tags)
 	return (
-		<motion.li
+		<m.li
 			className="blog-row"
 			initial="hidden"
 			variants={reveal}
@@ -52,7 +52,7 @@ function IndexRow({ article, index, heading: Heading }) {
 				<ArticleCover article={article} host=".blog-row" sizes="(max-width: 760px) 96px, 240px" />
 			</div>
 			<ArrowUpRight aria-hidden="true" className="blog-row__arrow" />
-		</motion.li>
+		</m.li>
 	)
 }
 

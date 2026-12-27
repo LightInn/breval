@@ -1,21 +1,22 @@
-import { Github, Linkedin, Mail, Twitter } from 'lucide-react'
+import { Mail } from 'lucide-react'
 import { cacheLife } from 'next/cache'
 import Link from 'next/link'
 import { Suspense } from 'react'
+import { LuGithub, LuLinkedin, LuTwitter } from 'react-icons/lu'
 import BrandMark from '@/components/Global/brand-mark'
 import LocaleSwitcher from '@/components/Global/locale-switcher'
 import { getDictionary } from '@/lib/get-dictionary'
 
 const socials = [
-	{ href: 'https://github.com/LightInn/', icon: Github, key: 'srGithub', label: 'GitHub', external: true },
+	{ href: 'https://github.com/LightInn/', icon: LuGithub, key: 'srGithub', label: 'GitHub', external: true },
 	{
 		href: 'https://www.linkedin.com/in/breval-lefloch/',
-		icon: Linkedin,
+		icon: LuLinkedin,
 		key: 'srLinkedIn',
 		label: 'LinkedIn',
 		external: true,
 	},
-	{ href: 'https://twitter.com/Unknow429523025', icon: Twitter, key: 'srTwitter', label: 'Twitter', external: true },
+	{ href: 'https://twitter.com/Unknow429523025', icon: LuTwitter, key: 'srTwitter', label: 'Twitter', external: true },
 	{ href: 'mailto:breval.lefloch@gmail.com', icon: Mail, key: 'srEmail', label: 'Email' },
 ]
 
@@ -37,7 +38,7 @@ export default async function Footer({ locale }) {
 					<div className="site-footer__social">
 						{socials.map(({ href, icon: Icon, key, label, external }) => (
 							<Link href={href} key={key} {...(external ? { rel: 'noreferrer noopener', target: '_blank' } : {})}>
-								<Icon className="h-4 w-4" />
+								<Icon aria-hidden="true" className="h-4 w-4" />
 								<span className="sr-only">{footerDict[key] || label}</span>
 							</Link>
 						))}

@@ -17,7 +17,7 @@ const smooth = (a, b, v) => {
 
 function buildMark() {
 	const svg = `<svg xmlns="http://www.w3.org/2000/svg"><path d="${BRAND_PATH}"/></svg>`
-	const shapes = new SVGLoader().parse(svg).paths.flatMap(path => SVGLoader.createShapes(path))
+	const shapes = new SVGLoader().parse(svg).paths.flatMap(path => path.toShapes())
 	const geometry = new THREE.ExtrudeGeometry(shapes, {
 		depth: 12,
 		bevelEnabled: true,

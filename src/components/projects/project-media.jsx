@@ -1,6 +1,7 @@
 'use client'
 
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion'
+import { useMotionValue, useScroll, useSpring, useTransform } from 'motion/react'
+import * as m from 'motion/react-m'
 import { useRef } from 'react'
 import { MuxelImage } from '@/components/Dither/muxel-image'
 import { useRange } from '@/lib/motion'
@@ -47,14 +48,10 @@ export default function ProjectMedia({
 	const handlers = interactive ? { onPointerLeave, onPointerMove } : {}
 	return (
 		<div className="pm-stage" ref={stage}>
-			<motion.div
-				className={`pm-frame ${className}`}
-				style={{ ...style, scale, rotateX, rotateY: tiltY }}
-				{...handlers}
-			>
+			<m.div className={`pm-frame ${className}`} style={{ ...style, scale, rotateX, rotateY: tiltY }} {...handlers}>
 				{children}
 				<MuxelImage />
-			</motion.div>
+			</m.div>
 		</div>
 	)
 }

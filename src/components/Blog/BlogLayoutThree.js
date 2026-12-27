@@ -13,7 +13,7 @@ const BlogLayoutThree = ({ blog }) => {
 					<Image
 						alt={blog.title}
 						blurDataURL={rgbDataURL(231, 183, 202)}
-						className="ease aspect-[4/3] h-full w-full object-cover object-center transition-all duration-300 group-hover:scale-105"
+						className="ease aspect-4/3 h-full w-full object-cover object-center transition-all duration-300 group-hover:scale-105"
 						height={1024}
 						placeholder="blur"
 						sizes="(max-width: 640px) 100vw,(max-width: 1024px) 50vw, 33vw"
@@ -28,7 +28,7 @@ const BlogLayoutThree = ({ blog }) => {
 				<Link className="my-1 inline-block" href={`/blog/articles/${blog.url}`}>
 					<SharedContent kind="article" id={blog.id} part="title">
 						<h2 className="text-base font-semibold capitalize sm:text-lg">
-							<span className="bg-gradient-to-r from-accent/50 to-accent/50 bg-[length:0px_6px] bg-left-bottom bg-no-repeat transition-[background-size] duration-500 group-hover:bg-[length:100%_6px]">
+							<span className="bg-linear-to-r/srgb from-accent/50 to-accent/50 bg-size-[0px_6px] bg-bottom-left bg-no-repeat transition-[background-size] duration-500 group-hover:bg-size-[100%_6px]">
 								{blog.title}
 							</span>
 						</h2>

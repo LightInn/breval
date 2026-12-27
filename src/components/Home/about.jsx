@@ -1,9 +1,11 @@
 'use client'
 
-import { motion, useScroll } from 'framer-motion'
-import { ArrowUpRight, FileDown, Github, Linkedin } from 'lucide-react'
+import { ArrowUpRight, FileDown } from 'lucide-react'
+import { useScroll } from 'motion/react'
+import * as m from 'motion/react-m'
 import Image from 'next/image'
 import { useRef } from 'react'
+import { LuGithub, LuLinkedin } from 'react-icons/lu'
 import { MuxelImage } from '@/components/Dither/muxel-image'
 import { useRange } from '@/lib/motion'
 
@@ -56,25 +58,25 @@ export default function About({ dict }) {
 			<div aria-hidden="true" className="dither-edge dither-edge--down" />
 			<div className="about__inner">
 				<div className="about__copy">
-					<motion.p className="eyebrow" custom={0} variants={reveal} {...motionProps}>
+					<m.p className="eyebrow" custom={0} variants={reveal} {...motionProps}>
 						<span className="text-primary">●</span> {copy.eyebrow || 'About'}
-					</motion.p>
-					<motion.h2 className="display" custom={1} id="about-title" variants={reveal} {...motionProps}>
+					</m.p>
+					<m.h2 className="display" custom={1} id="about-title" variants={reveal} {...motionProps}>
 						{copy.greeting || 'Hello, my name is'}{' '}
 						<span className="font-pixel text-primary">{copy.name || 'Bréval Le Floch'}</span>
-					</motion.h2>
-					<motion.p className="about__text" custom={2} variants={reveal} {...motionProps}>
+					</m.h2>
+					<m.p className="about__text" custom={2} variants={reveal} {...motionProps}>
 						{copy.description1 ||
 							'I am a work-study student living in Nantes. From a young age, I have been very fascinated by the infinite possibilities of computers and new technologies.'}
-					</motion.p>
-					<motion.p className="about__text about__text--muted" custom={3} variants={reveal} {...motionProps}>
+					</m.p>
+					<m.p className="about__text about__text--muted" custom={3} variants={reveal} {...motionProps}>
 						{copy.description2 ||
 							'As I continue to learn and explore this ever-evolving universe, I am motivated by my passion for discovering new worlds and their new rules.'}
-					</motion.p>
+					</m.p>
 
 					<ul className="about__roles">
 						{roles.map((role, index) => (
-							<motion.li custom={index} key={role.name} variants={reveal} {...motionProps}>
+							<m.li custom={index} key={role.name} variants={reveal} {...motionProps}>
 								<a href={role.url} rel="noreferrer noopener" target="_blank">
 									<span className="eyebrow">{String(index + 1).padStart(2, '0')}</span>
 									<span className="about__role-text">
@@ -83,7 +85,7 @@ export default function About({ dict }) {
 									</span>
 									<ArrowUpRight aria-hidden="true" className="h-4 w-4" />
 								</a>
-							</motion.li>
+							</m.li>
 						))}
 					</ul>
 
@@ -94,7 +96,7 @@ export default function About({ dict }) {
 							rel="noreferrer noopener"
 							target="_blank"
 						>
-							<Github aria-hidden="true" className="h-4 w-4" />
+							<LuGithub aria-hidden="true" className="h-4 w-4" />
 							{copy.githubButton || 'GitHub'}
 						</a>
 						<a
@@ -103,7 +105,7 @@ export default function About({ dict }) {
 							rel="noreferrer noopener"
 							target="_blank"
 						>
-							<Linkedin aria-hidden="true" className="h-4 w-4" />
+							<LuLinkedin aria-hidden="true" className="h-4 w-4" />
 							{copy.linkedinButton || 'LinkedIn'}
 						</a>
 						<a className="a-btn a-btn--solid" download href="/Resume.pdf">
@@ -114,7 +116,7 @@ export default function About({ dict }) {
 				</div>
 
 				<div className="about__visual">
-					<motion.figure className="about__portrait" style={{ y: portraitY }}>
+					<m.figure className="about__portrait" style={{ y: portraitY }}>
 						<Image
 							alt="Bréval Le Floch"
 							className="object-cover"
@@ -127,7 +129,7 @@ export default function About({ dict }) {
 							<span className="font-pixel">BRÉVAL LE FLOCH</span>
 							<span className="eyebrow">{copy.creativeDeveloperImage || 'Creative Developer'}</span>
 						</figcaption>
-					</motion.figure>
+					</m.figure>
 				</div>
 			</div>
 		</section>

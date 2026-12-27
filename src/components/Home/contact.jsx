@@ -1,7 +1,7 @@
 'use client'
 
-import { motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
+import * as m from 'motion/react-m'
 
 const reveal = {
 	hidden: { opacity: 0, y: 36 },
@@ -31,28 +31,28 @@ export default function Contact({ dict }) {
 		<section aria-labelledby="contact-title" className="contact" id="contact">
 			<div aria-hidden="true" className="dither-edge dither-edge--down" />
 			<div className="contact__inner">
-				<motion.p className="eyebrow" custom={0} variants={reveal} {...motionProps}>
+				<m.p className="eyebrow" custom={0} variants={reveal} {...motionProps}>
 					<span className="text-primary">●</span> {copy.eyebrow || 'Contact'}
-				</motion.p>
-				<motion.h2 className="contact__title" custom={1} id="contact-title" variants={reveal} {...motionProps}>
+				</m.p>
+				<m.h2 className="contact__title" custom={1} id="contact-title" variants={reveal} {...motionProps}>
 					{copy.title || 'Let’s make something'}{' '}
 					<span className="font-pixel text-primary">{copy.accent || 'together.'}</span>
-				</motion.h2>
-				<motion.p className="contact__boot" custom={2} variants={reveal} {...motionProps}>
+				</m.h2>
+				<m.p className="contact__boot" custom={2} variants={reveal} {...motionProps}>
 					<span className="text-primary">&gt;</span>{' '}
 					{popup.beepBoop || '*Beep boop* Initializing human communication channels...'}
 					<i aria-hidden="true" className="cursor-block" />
-				</motion.p>
+				</m.p>
 				<ul className="contact__channels">
 					{channels.map((channel, index) => (
-						<motion.li custom={index + 3} key={channel.href} variants={reveal} {...motionProps}>
+						<m.li custom={index + 3} key={channel.href} variants={reveal} {...motionProps}>
 							<a href={channel.href} {...(channel.external ? { rel: 'noreferrer noopener', target: '_blank' } : {})}>
 								<span className="eyebrow">{channel.label}</span>
 								<span className="contact__value">{channel.value}</span>
 								<span className="contact__note">{channel.note}</span>
 								<ArrowUpRight aria-hidden="true" className="contact__arrow" />
 							</a>
-						</motion.li>
+						</m.li>
 					))}
 				</ul>
 			</div>

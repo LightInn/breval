@@ -1,7 +1,8 @@
 'use client'
 
-import { motion, useMotionValue, useScroll, useSpring } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
+import { useMotionValue, useScroll, useSpring } from 'motion/react'
+import * as m from 'motion/react-m'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useRef } from 'react'
@@ -43,7 +44,7 @@ function Frame({ exhibit, title }) {
 	}
 	return (
 		<div className="gallery__hang">
-			<motion.div
+			<m.div
 				className="gallery__frame"
 				onPointerLeave={onLeave}
 				onPointerMove={onMove}
@@ -53,7 +54,7 @@ function Frame({ exhibit, title }) {
 					<Image alt="" className="object-cover" fill sizes="(max-width: 900px) 90vw, 46vw" src={exhibit.image} />
 					<MuxelImage />
 				</Link>
-			</motion.div>
+			</m.div>
 		</div>
 	)
 }
@@ -66,9 +67,9 @@ function Exhibit({ exhibit, index, t }) {
 	const y = useRange(scrollYProgress, [0, 1], ['8%', '0%'])
 	return (
 		<li className="gallery__bay" ref={ref}>
-			<motion.div style={{ scale, y }}>
+			<m.div style={{ scale, y }}>
 				<Frame exhibit={exhibit} title={title} />
-			</motion.div>
+			</m.div>
 			<div className="gallery__label">
 				<p className="eyebrow">
 					<span className="font-pixel text-primary">{pad(index + 1)}</span> {exhibit.medium.join(' · ')}
