@@ -2,7 +2,7 @@ FROM node:24.22.1-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm
 ENV PATH="$PNPM_HOME:$PATH"
 WORKDIR /app
-RUN npm install --global pnpm@11.28.5
+RUN npm install --global pnpm@12.31.0
 
 FROM base AS build
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./

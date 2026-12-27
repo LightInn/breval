@@ -3,7 +3,7 @@
 ## Development
 
 The portfolio and Payload CMS run together in Next.js. Strapi is no longer needed
-by the application. Use Node **24.22.1+** (within v24) and **pnpm 11.28.5**.
+by the application. Use Node **24.22.1+** (within v24) and **pnpm 12.31.0**.
 
 ```sh
 pnpm install --frozen-lockfile
