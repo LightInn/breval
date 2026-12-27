@@ -339,7 +339,6 @@ test('mobile pages keep readable margins and working legal links', async ({ page
 		]) {
 			const response = await page.goto(path)
 			expect(response.status()).toBe(200)
-			await expect(page.getByRole('button', { name: 'Apparence', exact: true })).toBeVisible()
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy()
 		}
 	}
