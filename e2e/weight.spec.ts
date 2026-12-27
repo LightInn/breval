@@ -53,10 +53,13 @@ test.beforeAll(async ({ playwright }) => {
 async function measure(page: Page, url: string) {
 	const files: { kind: string; name: string; size: number }[] = []
 	const pending: Promise<void>[] = []
+	// Intercepting requests turns the browser cache off, so a preloaded file may be fetched twice.
+	const counted = new Set<string>()
 	page.on('requestfinished', request => {
 		const { pathname, hostname } = new URL(request.url())
 		const kind = /\.(glb|gltf|hdr|exr)$/.test(pathname) ? '3d' : KINDS[request.resourceType()]
-		if (!kind || hostname !== '127.0.0.1') return
+		if (!kind || hostname !== '127.0.0.1' || counted.has(request.url())) return
+		counted.add(request.url())
 		pending.push(
 			request
 				.sizes()

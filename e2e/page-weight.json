@@ -3,34 +3,34 @@
 		"3d": 116.5,
 		"css": 31.3,
 		"fonts": 165.6,
-		"html": 39,
+		"html": 0,
 		"images": 76.8,
 		"js": 754.1
 	},
 	"/en/projects": {
 		"css": 29.2,
 		"fonts": 165.6,
-		"html": 33.6,
+		"html": 0,
 		"images": 13.3,
 		"js": 348.1
 	},
 	"/en/projects/weight-project": {
 		"css": 29.2,
 		"fonts": 165.6,
-		"html": 34.3,
+		"html": 0,
 		"images": 13.7,
 		"js": 348.1
 	},
 	"/en/blog": {
 		"css": 29.7,
 		"fonts": 165.6,
-		"html": 32.8,
+		"html": 0,
 		"js": 490.9
 	},
 	"/en/blog/articles/weight-article": {
 		"css": 29.7,
 		"fonts": 165.6,
-		"html": 34,
+		"html": 0,
 		"images": 0.4,
 		"js": 539.5
 	},
@@ -38,7 +38,7 @@
 		"3d": 116.5,
 		"css": 31.3,
 		"fonts": 165.6,
-		"html": 32.6,
+		"html": 0,
 		"images": 56.2,
 		"js": 703.4
 	},
@@ -46,13 +46,13 @@
 		"3d": 116.5,
 		"css": 29.6,
 		"fonts": 165.6,
-		"html": 13.4,
+		"html": 0,
 		"js": 581.5
 	},
 	"/en/experiment/slime": {
 		"css": 29.2,
 		"fonts": 165.6,
-		"html": 12.4,
+		"html": 0,
 		"js": 228.4
 	}
 }
