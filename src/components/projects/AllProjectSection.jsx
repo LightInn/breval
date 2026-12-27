@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import { Link } from '@/i18n/navigation'
@@ -76,13 +76,13 @@ const AllProjectSection = ({ step, projects = [] }) => {
 									>
 										<Image
 											alt={project.name}
-											className="h-auto w-full object-cover transition-all duration-300 group-hover:opacity-60 group-hover:blur-sm"
+											className="h-auto w-full object-cover transition-all duration-300 group-hover:opacity-60 group-hover:blur-xs"
 											height={300}
 											src={project.image}
 											unoptimized
 											width={400}
 										/>
-										<div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-black/70 to-transparent p-4 transition-opacity duration-300">
+										<div className="absolute inset-0 flex flex-col justify-between bg-linear-to-t/srgb from-black/70 to-transparent p-4 transition-opacity duration-300">
 											<h2 className="text-xl font-bold text-white">{project.name}</h2>
 											<div className="description translate-y-[20px] text-sm text-white opacity-0 transition-all duration-300">
 												{project.description}

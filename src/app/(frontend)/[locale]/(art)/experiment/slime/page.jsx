@@ -47,11 +47,11 @@ export default function SlimePage() {
 				>
 					<SlimeExperience />
 					{showOverlay && (
-						<div className="animate-fadeIn fixed bottom-8 right-8 max-w-md rounded-xl bg-gradient-to-br from-purple-600/20 to-pink-500/20 p-6 text-white shadow-2xl backdrop-blur-lg transition-all duration-500 ease-in-out">
+						<div className="animate-fadeIn fixed bottom-8 right-8 max-w-md rounded-xl bg-linear-to-br/srgb from-purple-600/20 to-pink-500/20 p-6 text-white shadow-2xl backdrop-blur-lg transition-all duration-500 ease-in-out">
 							<div className="space-y-4">
 								<p className="flex items-center text-base">
 									<svg
-										className="mr-3 flex-shrink-0 text-pink-400"
+										className="mr-3 shrink-0 text-pink-400"
 										fill="none"
 										height="20"
 										stroke="currentColor"
@@ -70,7 +70,7 @@ export default function SlimePage() {
 								</p>
 								<p className="flex items-center text-base">
 									<svg
-										className="mr-3 flex-shrink-0 text-purple-400"
+										className="mr-3 shrink-0 text-purple-400"
 										fill="none"
 										height="20"
 										stroke="currentColor"
@@ -88,10 +88,10 @@ export default function SlimePage() {
 										<LocalizedText id="slimeMouse" />
 									</span>
 								</p>
-								<div className="mt-6 flex flex-col space-y-3 sm:flex-row sm:space-x-3 sm:space-y-0">
+								<div className="flex flex-col space-y-3 sm:flex-row sm:space-x-3 sm:space-y-0">
 									<button
 										type="button"
-										className="flex w-full transform items-center justify-center rounded-lg bg-pink-500/80 px-6 py-3 text-sm font-semibold shadow-lg transition-all hover:scale-105 hover:bg-pink-600/90 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-pink-400 focus:ring-opacity-75"
+										className="flex w-full transform items-center justify-center rounded-lg bg-pink-500/80 px-6 py-3 text-sm font-semibold shadow-lg transition-all hover:scale-105 hover:bg-pink-600/90 hover:shadow-xl focus:outline-hidden focus:ring-2 focus:ring-pink-400/75"
 										onClick={handleRefresh}
 									>
 										<svg
@@ -115,7 +115,7 @@ export default function SlimePage() {
 									</button>
 									<button
 										type="button"
-										className="flex w-full transform items-center justify-center rounded-lg bg-purple-500/80 px-6 py-3 text-sm font-semibold shadow-lg transition-all hover:scale-105 hover:bg-purple-600/90 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-opacity-75"
+										className="flex w-full transform items-center justify-center rounded-lg bg-purple-500/80 px-6 py-3 text-sm font-semibold shadow-lg transition-all hover:scale-105 hover:bg-purple-600/90 hover:shadow-xl focus:outline-hidden focus:ring-2 focus:ring-purple-400/75"
 										onClick={handleGoBack}
 									>
 										<svg

@@ -15,20 +15,22 @@
 	position: relative;
 	overflow: visible;
 }
-:where(.pl, .pd) h1,
-:where(.pl, .pd) h2,
-:where(.pl, .pd) h3,
-:where(.pl, .pd) p,
-:where(.pl, .pd) ul,
-:where(.pl, .pd) ol,
-:where(.pl, .pd) li,
-:where(.pl, .pd) dl,
-:where(.pl, .pd) dd,
-:where(.pl, .pd) fieldset {
-	margin: 0;
-	padding: 0;
-	border: 0;
-	list-style: none;
+@layer base {
+	:where(.pl, .pd) h1,
+	:where(.pl, .pd) h2,
+	:where(.pl, .pd) h3,
+	:where(.pl, .pd) p,
+	:where(.pl, .pd) ul,
+	:where(.pl, .pd) ol,
+	:where(.pl, .pd) li,
+	:where(.pl, .pd) dl,
+	:where(.pl, .pd) dd,
+	:where(.pl, .pd) fieldset {
+		margin: 0;
+		padding: 0;
+		border: 0;
+		list-style: none;
+	}
 }
 .pl__inner,
 .pd__inner {

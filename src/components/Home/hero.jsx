@@ -1,7 +1,8 @@
 'use client'
 
-import { motion, useScroll, useTransform } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
+import { useScroll, useTransform } from 'motion/react'
+import * as m from 'motion/react-m'
 import { useEffect, useRef, useState } from 'react'
 import BrandMark from '@/components/Global/brand-mark'
 import { Link } from '@/i18n/navigation'
@@ -73,9 +74,9 @@ function Word({ word, progress, range }) {
 	const fill = useRange(progress, range, ['0%', '100%'])
 	return (
 		<>
-			<motion.span className={`statement__word statement__word--${word.kind}`} style={{ opacity, '--fill': fill }}>
+			<m.span className={`statement__word statement__word--${word.kind}`} style={{ opacity, '--fill': fill }}>
 				{word.text}
-			</motion.span>{' '}
+			</m.span>{' '}
 		</>
 	)
 }
@@ -87,7 +88,7 @@ function HeroPanel({ dict, progress }) {
 	const pointerEvents = useTransform(progress, value => (value < 0.12 ? 'auto' : 'none'))
 	const hero = { ...HERO_FALLBACK, ...dict?.home?.hero }
 	return (
-		<motion.div className="intro__hero" style={{ opacity, scale, y, pointerEvents }}>
+		<m.div className="intro__hero" style={{ opacity, scale, y, pointerEvents }}>
 			<div className="intro__headline">
 				<p className="intro__hello">
 					<span aria-hidden="true">👋</span> {hero.hello}
@@ -112,7 +113,7 @@ function HeroPanel({ dict, progress }) {
 					</a>
 				</div>
 			</div>
-		</motion.div>
+		</m.div>
 	)
 }
 
@@ -124,7 +125,7 @@ function Statement({ dict, progress }) {
 	const start = 0.23
 	const step = (0.66 - start) / words.length
 	return (
-		<motion.div className="statement" style={{ opacity, y }}>
+		<m.div className="statement" style={{ opacity, y }}>
 			<p className="statement__text">
 				{words.map((word, index) => (
 					<Word
@@ -135,7 +136,7 @@ function Statement({ dict, progress }) {
 					/>
 				))}
 			</p>
-		</motion.div>
+		</m.div>
 	)
 }
 

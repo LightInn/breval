@@ -94,7 +94,7 @@ export function Playground({ image = '/dynamic/0.webp', setReload = null, data =
 			</div>
 
 			<button
-				className="hover:bg-dynamic-vibrant-dark mt-5 rounded-full px-6 py-3 font-bold shadow-lg transition-colors duration-300 ease-in-out hover:text-white focus:outline-none focus:ring-2 focus:ring-pink-500 focus:ring-offset-2"
+				className="hover:bg-dynamic-vibrant-dark rounded-full px-6 py-3 font-bold shadow-lg transition-colors duration-300 ease-in-out hover:text-white focus:outline-hidden focus:ring-2 focus:ring-pink-500 focus:ring-offset-2"
 				data-umami-event="reload"
 				onClick={() => setReload(Math.random())}
 				style={{

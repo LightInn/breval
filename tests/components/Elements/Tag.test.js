@@ -27,7 +27,7 @@ describe('Tag Component', () => {
 			'capitalize',
 			'text-foreground',
 			'no-underline',
-			'backdrop-blur-sm',
+			'backdrop-blur-xs',
 			'transition-all',
 			'duration-200',
 			'hover:scale-105',

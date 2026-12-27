@@ -99,7 +99,7 @@ export default function Interactive404({ dict }) {
 	}
 	return (
 		<div
-			className="relative min-h-screen cursor-none overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900"
+			className="relative min-h-screen cursor-none overflow-hidden bg-linear-to-br/srgb from-slate-900 via-purple-900 to-slate-900"
 			role="application"
 			aria-label="Interactive animation"
 			onMouseMove={handleMouseMove}
@@ -288,11 +288,11 @@ function renderInteractiveTree(
 				className={`transition-all duration-1000 ${messageRevealed ? 'translate-y-0 transform opacity-100' : 'translate-y-8 transform opacity-0'}`}
 			>
 				<div className="relative">
-					<h1 className="mb-4 bg-gradient-to-r from-pink-400 via-pink-500 to-pink-600 bg-clip-text text-8xl font-bold leading-none text-transparent md:text-9xl">
+					<h1 className="mb-4 bg-linear-to-r/srgb from-pink-400 via-pink-500 to-pink-600 bg-clip-text text-8xl font-bold leading-none text-transparent md:text-9xl">
 						{notFoundDict.fourOhFour || '404'}
 					</h1>
 					<div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-4 transform">
-						<div className="h-1 w-16 bg-gradient-to-r from-transparent via-pink-400 to-transparent opacity-60"></div>
+						<div className="h-1 w-16 bg-linear-to-r/srgb from-transparent via-pink-400 to-transparent opacity-60"></div>
 					</div>
 				</div>
 
@@ -335,7 +335,7 @@ function renderInteractiveTree(
 				{/* Action buttons */}
 				<div className="flex flex-col justify-center gap-4 sm:flex-row">
 					<Button
-						className="group transform rounded-full bg-gradient-to-r from-pink-500 to-pink-600 px-8 py-4 text-white shadow-lg transition-all duration-300 hover:scale-105 hover:from-pink-600 hover:to-pink-700 hover:shadow-pink-500/25"
+						className="group transform rounded-full bg-linear-to-r/srgb from-pink-500 to-pink-600 px-8 py-4 text-white shadow-lg transition-all duration-300 hover:scale-105 hover:from-pink-600 hover:to-pink-700 hover:shadow-pink-500/25"
 						onClick={handleGoBack}
 					>
 						<ArrowLeft className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-1" />
@@ -344,7 +344,7 @@ function renderInteractiveTree(
 
 					<Button
 						asChild
-						className="rounded-full border-pink-400 px-8 py-4 text-pink-400 backdrop-blur-sm transition-all duration-300 hover:bg-pink-400 hover:text-white"
+						className="rounded-full border-pink-400 px-8 py-4 text-pink-400 backdrop-blur-xs transition-all duration-300 hover:bg-pink-400 hover:text-white"
 						variant="outline"
 					>
 						<Link href="/">

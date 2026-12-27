@@ -1,6 +1,7 @@
 'use client'
 
-import { motion, useMotionValueEvent, useScroll, useSpring } from 'framer-motion'
+import { useMotionValueEvent, useScroll, useSpring } from 'motion/react'
+import * as m from 'motion/react-m'
 import { useRef } from 'react'
 
 /**
@@ -15,7 +16,7 @@ export function useReadingProgress(target) {
 export function ProgressBar({ progress }) {
 	const smooth = useSpring(progress, { stiffness: 160, damping: 28 })
 	// A custom property, not a transform: the bar stays truthful when motion is reduced.
-	return <motion.div aria-hidden="true" className="post-progress" style={{ '--progress': smooth }} />
+	return <m.div aria-hidden="true" className="post-progress" style={{ '--progress': smooth }} />
 }
 
 export function ProgressCounter({ progress }) {

@@ -1,10 +1,12 @@
 'use client'
 
-import { motion, useScroll } from 'framer-motion'
-import { ArrowRight, ArrowUpRight, Github } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { useScroll } from 'motion/react'
+import * as m from 'motion/react-m'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { startTransition, useMemo, useRef, useState, ViewTransition } from 'react'
+import { LuGithub } from 'react-icons/lu'
 import SharedContent from '@/components/Global/shared-content'
 import ProjectMedia from '@/components/projects/project-media'
 import { Link } from '@/i18n/navigation'
@@ -62,9 +64,9 @@ function ListHero({ dict, count }) {
 				</h1>
 				<p className="pl__lede">{dict?.projects?.description || 'A showcase of my creative work'}</p>
 			</div>
-			<motion.p aria-hidden="true" className="pl__count font-pixel" style={{ y: drift }}>
+			<m.p aria-hidden="true" className="pl__count font-pixel" style={{ y: drift }}>
 				{pad(count)}
-			</motion.p>
+			</m.p>
 			<p className="sr-only" role="status">
 				{ui('projectCount', { count })}
 			</p>
@@ -160,7 +162,7 @@ function ProjectLinks({ project }) {
 			) : null}
 			{project.codeUrl ? (
 				<a className="a-link" href={project.codeUrl} rel="noopener noreferrer" target="_blank">
-					<Github aria-hidden="true" className="h-4 w-4" />
+					<LuGithub aria-hidden="true" className="h-4 w-4" />
 					{ui('code')}
 				</a>
 			) : null}
@@ -207,14 +209,14 @@ function GalleryItem({ project, index }) {
 	const drift = useRange(scrollYProgress, [0, 1], dropped ? [44, -44] : [0, 0])
 	return (
 		<ViewTransition default="none" enter="pl-in" exit="pl-out" update="pl-move">
-			<motion.li className="pl__item" data-slot={slot} ref={ref} style={{ y: drift }}>
+			<m.li className="pl__item" data-slot={slot} ref={ref} style={{ y: drift }}>
 				<ProjectFrame project={project} />
 				<div className="pl__item-body">
 					<ProjectIndex index={index} project={project} />
 					<ProjectTitle project={project} />
 					<ProjectCopy project={project} />
 				</div>
-			</motion.li>
+			</m.li>
 		</ViewTransition>
 	)
 }

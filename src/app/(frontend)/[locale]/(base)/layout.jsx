@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import Footer from '@/components/Global/footer'
+import MotionFeatures from '@/components/Global/motion-features'
 import Navigation from '@/components/Global/navigation'
 import Pointer from '@/components/Global/pointer'
 import RouteCurtain from '@/components/Global/route-curtain'
@@ -19,7 +20,7 @@ export default async function RootLayout({ children, params }) {
 			<Suspense fallback={null}>
 				<Navigation dict={dict} />
 			</Suspense>
-			{children}
+			<MotionFeatures>{children}</MotionFeatures>
 			<Footer locale={locale} />
 		</ThemeProvider>
 	)

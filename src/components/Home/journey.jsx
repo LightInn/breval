@@ -1,6 +1,7 @@
 'use client'
 
-import { motion, useScroll, useSpring } from 'framer-motion'
+import { useScroll, useSpring } from 'motion/react'
+import * as m from 'motion/react-m'
 import { useRef, useState } from 'react'
 
 const chapters = [
@@ -34,18 +35,18 @@ export default function MyJourneySection({ dict }) {
 					</div>
 				</header>
 				<ol className="journey__timeline" ref={ref}>
-					<motion.span aria-hidden="true" className="journey__progress" style={{ scaleY: progress }} />
+					<m.span aria-hidden="true" className="journey__progress" style={{ scaleY: progress }} />
 					{chapters.map((chapter, index) => {
 						const copy = editorial.chapters[chapter.id]
 						return (
-							<motion.li
+							<m.li
 								className="journey__chapter"
 								data-active={active === index}
 								key={chapter.id}
 								onViewportEnter={() => setActive(index)}
 								viewport={{ margin: '-45% 0px -45% 0px' }}
 							>
-								<motion.div
+								<m.div
 									initial={{ opacity: 0, y: 32 }}
 									transition={{ duration: 0.7, ease: [0.2, 0.7, 0.2, 1] }}
 									viewport={{ once: true, amount: 0.2 }}
@@ -76,8 +77,8 @@ export default function MyJourneySection({ dict }) {
 											})}
 										</div>
 									</details>
-								</motion.div>
-							</motion.li>
+								</m.div>
+							</m.li>
 						)
 					})}
 				</ol>

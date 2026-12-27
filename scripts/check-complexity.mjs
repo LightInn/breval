@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import ts from 'typescript'
+// TypeScript 7 ships without the JavaScript compiler API; this official package keeps it available.
+import ts from '@typescript/typescript6'
 
 const branches = new Set([
 	ts.SyntaxKind.IfStatement,

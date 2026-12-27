@@ -1,9 +1,10 @@
 'use client'
 
-import { motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
+import * as m from 'motion/react-m'
 import Image from 'next/image'
 import { useFormatter, useTranslations } from 'next-intl'
+import { LuGithub } from 'react-icons/lu'
 import Markdown from 'react-markdown'
 import { MuxelImage } from '@/components/Dither/muxel-image'
 import ImageWithFallback from '@/components/Global/ImageWithFallback'
@@ -84,7 +85,7 @@ function ProjectActions({ project }) {
 				</ActionLink>
 				{source ? (
 					<ActionLink event="project source link" href={source}>
-						<Github aria-hidden="true" className="h-4 w-4" />
+						<LuGithub aria-hidden="true" className="h-4 w-4" />
 						{t('sourceCode')}
 					</ActionLink>
 				) : null}
@@ -157,10 +158,10 @@ function DetailHero({ project, position, image }) {
 
 function MetaRow({ label, index, children }) {
 	return (
-		<motion.div className="pd__meta-row" custom={index} variants={reveal} {...inView}>
+		<m.div className="pd__meta-row" custom={index} variants={reveal} {...inView}>
 			<dt className="eyebrow">{label}</dt>
 			<dd>{children}</dd>
-		</motion.div>
+		</m.div>
 	)
 }
 
@@ -235,14 +236,14 @@ function ProjectStory({ project }) {
 				<aside className="pd__aside">
 					<ProjectMeta project={project} />
 				</aside>
-				<motion.div className="pd__body" custom={1} variants={reveal} {...inView}>
+				<m.div className="pd__body" custom={1} variants={reveal} {...inView}>
 					<h2 className="eyebrow pd__label">
 						<span className="text-primary">●</span> {ui('description')}
 					</h2>
 					<div className="pd__prose">
 						{project.description ? <Markdown components={PROSE}>{String(project.description)}</Markdown> : null}
 					</div>
-				</motion.div>
+				</m.div>
 			</div>
 		</section>
 	)

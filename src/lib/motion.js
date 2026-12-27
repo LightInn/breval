@@ -1,6 +1,6 @@
 'use client'
 
-import { transform, useTransform } from 'framer-motion'
+import { transform, useTransform } from 'motion/react'
 import { useEffect, useState } from 'react'
 
 /**

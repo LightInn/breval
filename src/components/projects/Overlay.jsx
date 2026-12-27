@@ -2,8 +2,8 @@
 
 import { Scroll, useScroll } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { motion } from 'framer-motion'
 import { Code, Database, Globe, Smartphone } from 'lucide-react'
+import { motion } from 'motion/react'
 import AllProjectSection from '@/components/projects/AllProjectSection'
 import FeaturedProjectsSection from '@/components/projects/FeaturedProjectsSection'
 import MovingLogo from '@/components/projects/MovingLogo'
