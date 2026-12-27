@@ -26,6 +26,7 @@
 		"cms:export": "node scripts/export-strapi.mjs",
 		"cms:migrate": "payload migrate",
 		"test:e2e": "playwright test",
+		"weight:save": "SAVE_PAGE_WEIGHT=1 playwright test weight",
 		"test:i18n": "node --import tsx --test tests/i18n.integration.ts",
 		"start:production": "pnpm cms:migrate && next start",
 		"test:serverless": "node --import tsx --test tests/serverless.integration.ts",
