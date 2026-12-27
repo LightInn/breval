@@ -83,6 +83,17 @@ Browser tests apply the initial migration to a fresh database under `.data/e2e-*
 and use port 3100. They never modify the local imported content. Test output lives
 in `.tmp/playwright-results`. CI runs these checks, including browser tests.
 
+### Page weight
+
+`pnpm test:e2e` also compares what each page downloads with its saved version in
+`e2e/page-weight.json`. When a page, or one kind of resource in it, grew by more
+than 10%, it prints a warning, shown on the pull request too. It never fails.
+
+A warning is a question, for people and AI agents alike: can this be optimised?
+Look into it before merging. If the growth is legitimate, run `pnpm weight:save`,
+commit the file and say why in the pull request. Do the same after an
+optimisation, so that the lighter page becomes the reference.
+
 ## Database schema and production
 
 Development uses Payload's automatic SQLite schema push. The committed initial
