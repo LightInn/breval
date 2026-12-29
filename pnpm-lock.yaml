@@ -312,8 +312,8 @@ importers:
         specifier: 8.6.0
         version: 8.6.0(react@19.3.1)
       geist:
-        specifier: 1.7.2
-        version: 1.7.2(next@16.5.3(@babel/core@7.27.4(supports-color@8.1.1))(@playwright/test@1.66.1)(@types/node@24.19.5)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.105.1))
+        specifier: 1.10.0
+        version: 1.10.0(next@16.5.3(@babel/core@7.27.4(supports-color@8.1.1))(@playwright/test@1.66.1)(@types/node@24.19.5)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.105.1))
       github-slugger:
         specifier: 2.0.0
         version: 2.0.0
@@ -4381,10 +4381,13 @@ packages:
   function-bind@1.1.2:
     resolution: {integrity: sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA==}
 
-  geist@1.7.2:
-    resolution: {integrity: sha512-Gu5lDFa3pLRyoBlBPf0QIFHVdWAnpco7fS1bJm41jyLPFoguBgiubseUN2oLXMgqZ7uxAxDoXcHMhCY/fOTTgg==}
+  geist@1.10.0:
+    resolution: {integrity: sha512-se//HRh8eqvCv5jtWppNgmtAegg9tDHEfLJJcd7uJTDD0PLNwD3HcLQISGXzksmKGEEqSOK2mAxU3foHLI1fjQ==}
     peerDependencies:
       next: '>=13.2.0'
+    peerDependenciesMeta:
+      next:
+        optional: true
 
   gensync@1.0.0-beta.2:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
@@ -10585,8 +10588,8 @@ snapshots:
 
   function-bind@1.1.2: {}
 
-  geist@1.7.2(next@16.5.3(@babel/core@7.27.4(supports-color@8.1.1))(@playwright/test@1.66.1)(@types/node@24.19.5)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.105.1)):
-    dependencies:
+  geist@1.10.0(next@16.5.3(@babel/core@7.27.4(supports-color@8.1.1))(@playwright/test@1.66.1)(@types/node@24.19.5)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.105.1)):
+    optionalDependencies:
       next: 16.5.3(@babel/core@7.27.4(supports-color@8.1.1))(@playwright/test@1.66.1)(@types/node@24.19.5)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.105.1)
 
   gensync@1.0.0-beta.2: {}
