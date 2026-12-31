@@ -33,7 +33,7 @@
 		"check:complexity": "node scripts/check-complexity.mjs"
 	},
 	"dependencies": {
-		"@libsql/client": "0.14.0",
+		"@libsql/client": "0.18.0",
 		"@lucasmarkes/hairline": "0.5.1",
 		"@payloadcms/db-postgres": "3.97.0",
 		"@payloadcms/db-sqlite": "3.97.0",
